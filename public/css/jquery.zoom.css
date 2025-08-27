@@ -1,0 +1,34 @@
+/* these styles are for the demo, but are not required for the plugin */
+.zoom {
+    display:inline-block;
+    position: relative;
+}
+
+/* magnifying glass icon */
+.zoom:after {
+    content:'';
+    display:block; 
+    width:33px; 
+    height:33px; 
+    position:absolute; 
+    top:0;
+    right:0;
+    background:url(icon.png);
+}
+
+.zoom img {
+    display: block;
+}
+
+.zoom img::selection { background-color: transparent; }
+
+.zoom.zoom-grab img:hover { cursor: zoom-in; }
+.zoom.zoom-grab img:active { cursor: grabbing; }
+
+/* .zoom.zoom-click img:not(.zoomImg):hover { cursor: zoom-in; } */
+/* .zoom.zoom-click img:not(.zoomImg):active { cursor: zoom-out; } */
+.zoom.zoom-click img.zoomImg:hover { cursor: zoom-in; }
+.zoom.zoom-click img.zoomImg:active { cursor: zoom-out; }
+
+.zoom.zoom-toggle img:hover { cursor: zoom-in; }
+.zoom.zoom-toggle img:active { cursor: zoom-out; }

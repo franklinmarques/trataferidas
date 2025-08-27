@@ -1,0 +1,86 @@
+[24-Jun-2025 02:07:46 UTC] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:34) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 36
+[24-Jun-2025 02:07:46 UTC] PHP Warning:  Undefined array key "mercado_pago" in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:07:46 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:07:46 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:07:46 UTC] PHP Fatal error:  Uncaught Error: Call to a member function getNivelId() on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php:70
+Stack trace:
+#0 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/ProdutoController.php(22): App\Utils\UsuarioLogin->isAdmin()
+#1 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php(12): App\Controllers\ProdutoController->getPageIndex()
+#2 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 70
+[24-Jun-2025 02:08:01 UTC] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:34) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 36
+[24-Jun-2025 02:08:01 UTC] PHP Warning:  Undefined array key "mercado_pago" in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:08:01 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:08:01 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:08:01 UTC] PHP Fatal error:  Uncaught Error: Call to a member function getNivelId() on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php:70
+Stack trace:
+#0 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/ProdutoController.php(22): App\Utils\UsuarioLogin->isAdmin()
+#1 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php(12): App\Controllers\ProdutoController->getPageIndex()
+#2 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 70
+[24-Jun-2025 02:08:15 UTC] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:34) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 36
+[24-Jun-2025 02:08:15 UTC] PHP Warning:  Undefined array key "mercado_pago" in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:08:15 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:08:15 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:08:15 UTC] PHP Fatal error:  Uncaught Error: Call to a member function getNivelId() on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php:70
+Stack trace:
+#0 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/ProdutoController.php(22): App\Utils\UsuarioLogin->isAdmin()
+#1 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php(12): App\Controllers\ProdutoController->getPageIndex()
+#2 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 70
+[25-Jun-2025 00:23:30 UTC] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:34) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 36
+[25-Jun-2025 00:23:30 UTC] PHP Warning:  Undefined array key "mercado_pago" in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[25-Jun-2025 00:23:30 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[25-Jun-2025 00:23:30 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[25-Jun-2025 00:23:30 UTC] PHP Fatal error:  Uncaught Error: Call to a member function getNivelId() on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php:70
+Stack trace:
+#0 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/ProdutoController.php(22): App\Utils\UsuarioLogin->isAdmin()
+#1 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php(12): App\Controllers\ProdutoController->getPageIndex()
+#2 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 70
+[26-Jun-2025 00:53:15 UTC] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:34) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 36
+[26-Jun-2025 00:53:15 UTC] PHP Warning:  Undefined array key "mercado_pago" in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[26-Jun-2025 00:53:15 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[26-Jun-2025 00:53:15 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[26-Jun-2025 00:53:15 UTC] PHP Fatal error:  Uncaught Error: Call to a member function getNivelId() on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php:70
+Stack trace:
+#0 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/ProdutoController.php(22): App\Utils\UsuarioLogin->isAdmin()
+#1 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php(12): App\Controllers\ProdutoController->getPageIndex()
+#2 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 70
+[30-Jun-2025 20:13:24 America/Sao_Paulo] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php on line 4
+[30-Jun-2025 20:13:24 America/Sao_Paulo] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:41) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 45
+[30-Jun-2025 20:13:24 America/Sao_Paulo] PHP Warning:  Undefined global variable $_SESSION in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[30-Jun-2025 20:13:24 America/Sao_Paulo] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[30-Jun-2025 20:13:24 America/Sao_Paulo] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[30-Jun-2025 20:13:24 America/Sao_Paulo] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[30-Jun-2025 20:13:24 America/Sao_Paulo] PHP Fatal error:  Uncaught Error: Call to a member function getNivelId() on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php:79
+Stack trace:
+#0 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/ProdutoController.php(22): App\Utils\UsuarioLogin->isAdmin()
+#1 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php(12): App\Controllers\ProdutoController->getPageIndex()
+#2 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 79
+[01-Jul-2025 17:44:00 America/Sao_Paulo] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php on line 4
+[01-Jul-2025 17:44:00 America/Sao_Paulo] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:41) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 45
+[01-Jul-2025 17:44:00 America/Sao_Paulo] PHP Warning:  Undefined global variable $_SESSION in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[01-Jul-2025 17:44:00 America/Sao_Paulo] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[01-Jul-2025 17:44:00 America/Sao_Paulo] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[01-Jul-2025 17:44:00 America/Sao_Paulo] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[01-Jul-2025 17:44:00 America/Sao_Paulo] PHP Fatal error:  Uncaught Error: Call to a member function getNivelId() on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php:79
+Stack trace:
+#0 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/ProdutoController.php(22): App\Utils\UsuarioLogin->isAdmin()
+#1 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php(12): App\Controllers\ProdutoController->getPageIndex()
+#2 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 79
+[01-Jul-2025 22:16:39 America/Sao_Paulo] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php on line 4
+[01-Jul-2025 22:16:39 America/Sao_Paulo] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:41) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 45
+[01-Jul-2025 22:16:39 America/Sao_Paulo] PHP Warning:  Undefined global variable $_SESSION in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[01-Jul-2025 22:16:39 America/Sao_Paulo] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[01-Jul-2025 22:16:39 America/Sao_Paulo] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[01-Jul-2025 22:16:39 America/Sao_Paulo] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 56
+[01-Jul-2025 22:16:39 America/Sao_Paulo] PHP Fatal error:  Uncaught Error: Call to a member function getNivelId() on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php:79
+Stack trace:
+#0 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/ProdutoController.php(22): App\Utils\UsuarioLogin->isAdmin()
+#1 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/produtos/index.php(12): App\Controllers\ProdutoController->getPageIndex()
+#2 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 79

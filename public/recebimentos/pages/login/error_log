@@ -1,0 +1,9 @@
+[30-Jun-2025 22:49:52 UTC] PHP Fatal error:  Uncaught Error: Class "Config" not found in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/login/index.php:33
+Stack trace:
+#0 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/login/index.php on line 33
+[30-Jun-2025 22:50:49 UTC] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/login/index.php on line 9
+[30-Jun-2025 22:51:10 UTC] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/login/index.php on line 4
+[30-Jun-2025 22:54:20 UTC] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/login/index.php on line 4
+[30-Jun-2025 20:00:02 America/Sao_Paulo] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/login/index.php on line 4
+[30-Jun-2025 20:04:26 America/Sao_Paulo] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/login/index.php on line 4

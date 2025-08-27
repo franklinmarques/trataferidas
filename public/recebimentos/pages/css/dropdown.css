@@ -1,0 +1,86 @@
+.select-menu{
+    width: 100px;
+    margin: 5px auto;
+    background: #BDBDBD;
+}
+
+.select-menu .select-btn{
+    display: flex;
+    height: 20px;
+    /*background: #fff;*/
+    /*padding: 20px;*/
+    padding-top: 15px;
+    padding-bottom: 15px;
+    padding-left: 15px;
+    font-size: 14px;
+    font-weight: 400;
+    border-radius: 8px;
+    align-items: center;
+    cursor: pointer;
+    justify-content: space-between;
+    box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+
+.select-btn i{
+    font-size: 25px;
+    padding-top: 5px;
+    margin-left: 10px;
+    transition: 0.3s;
+}
+
+.select-btn i img{
+    width: 20px;
+    height: 20px;
+}
+
+.select-menu.active .select-btn i{
+    transform: rotate(-180deg);
+}
+
+.select-menu .options{
+    position: absolute;
+    width: 155px;
+    padding: 5px;
+    margin-top: 10px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 0 3px rgba(0,0,0,0.1);
+    display: none;
+}
+
+.select-menu.active .options{
+    display: block;
+}
+
+.options .option{
+    display: flex;
+    height: 40px;
+    cursor: pointer;
+    width: 100%;
+   /*padding: 0 0px;*/
+    /*border-radius: 8px;*/
+    align-items: left;
+    background: #fff;
+}
+
+.options .option:hover{
+    background: #F2F2F2;
+}
+
+.option i{
+    /*font-size: 25px;*/
+    padding: 6px;
+}
+
+.option i img{
+    width: 25px;
+    height: 25px;
+}
+
+.option .option-text{
+    font-size: 16px;
+    color: #333;
+    height: 100%;
+    padding-top: 7px;
+    padding-bottom: 7px;
+}

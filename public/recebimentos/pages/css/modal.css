@@ -1,0 +1,16 @@
+#modal-fundo{
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    opacity: 1;
+    background: rgba(77,77,77,0.7);
+    transition: all 0.4s;
+    z-index: 10001;
+    display: none;
+}
+
+

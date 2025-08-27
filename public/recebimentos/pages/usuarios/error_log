@@ -1,0 +1,10 @@
+[24-Jun-2025 02:08:35 UTC] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:34) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 36
+[24-Jun-2025 02:08:35 UTC] PHP Warning:  Undefined array key "mercado_pago" in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:08:35 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:08:35 UTC] PHP Warning:  Trying to access array offset on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Utils/UsuarioLogin.php on line 47
+[24-Jun-2025 02:08:35 UTC] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/config.php:34) in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/UsuarioController.php on line 162
+[24-Jun-2025 02:08:35 UTC] PHP Fatal error:  Uncaught Error: Call to a member function getStatusCadastroId() on null in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/UsuarioController.php:165
+Stack trace:
+#0 /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/pages/usuarios/proprio.php(12): App\Controllers\UsuarioController->getPageProprio()
+#1 {main}
+  thrown in /home/abcbr304/public_html/trataferidas.com.br/public/recebimentos/app/Controllers/UsuarioController.php on line 165

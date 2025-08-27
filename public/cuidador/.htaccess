@@ -1,0 +1,2 @@
+ErrorDocument 404 /cuidador/404.php
+ErrorDocument 500 /cuidador/500.php

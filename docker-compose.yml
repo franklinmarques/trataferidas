@@ -1,0 +1,59 @@
+version: '3'
+services:
+
+  #PHP Service
+  apache:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: trataferidas_apache
+    restart: unless-stopped
+    tty: true
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./:/var/www/html
+      - ./dockerfiles/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - trataferidas-network
+
+  #MySQL Service
+  db:
+    image: mysql:5.7
+    platform: linux/amd64
+    container_name: trataferidas_db
+    command: --explicit_defaults_for_timestamp
+    volumes:
+      - trataferidas_dbdata:/var/lib/mysql
+      - ./dockerfiles/mysql/my.cnf:/etc/mysql/my.cnf
+    environment:
+      - MYSQL_ROOT_PASSWORD=1234
+      - MYSQL_DATABASE=abcbr304_trataferidas
+    networks:
+      - trataferidas-network
+
+  adminer:
+    image: phpmyadmin/phpmyadmin
+    container_name: trataferidas_phpmyadmin
+    restart: unless-stopped
+    tty: true
+    ports:
+      - "8080:80"
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234
+      UPLOAD_LIMIT: 300M
+    depends_on:
+      - db
+    networks:
+      - trataferidas-network
+
+#Docker Networks
+networks:
+  trataferidas-network:
+    driver: bridge
+
+#Volumes
+volumes:
+  trataferidas_dbdata:
+    driver: local

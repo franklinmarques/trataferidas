@@ -1,0 +1,13 @@
+Options -Indexes
+
+<FilesMatch "config\.php$">
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "composer\.json$">
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "composer\.lock$">
+    Deny from all
+</FilesMatch>

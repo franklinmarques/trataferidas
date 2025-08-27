@@ -1,0 +1,11 @@
+#filter-limit {
+    width: 40%;
+}
+
+@media(max-width: 584px){
+
+    #filter-limit {
+        width: 100%;
+    }
+
+}
