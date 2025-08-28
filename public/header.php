@@ -8,7 +8,6 @@ use App\Services\Container;
 
 ob_start();
 include('../bootstrap.php');
-
 /**
  * @var PDO $pdo
  * @var CSRF_Protect $csrf
@@ -404,7 +403,7 @@ $deficiencies = array_column($rowDeficiencies, 'name', 'id');
         }
 
         .logo img {
-            height: 40px !important;
+            height: 50px !important;
         }
 
         .btn_home {
@@ -446,7 +445,7 @@ $deficiencies = array_column($rowDeficiencies, 'name', 'id');
             }
 
             .logo img {
-                height: 20px !important;
+                height: 30px !important;
             }
 
             .top-header a.nav-link {
@@ -594,22 +593,22 @@ $serviceFamilies = array_column($result, 'name');
                     </div>
                     <div class="navbar-nav">
                         <?php if (isset($_SESSION['user'])): ?>
-                            <a class="nav-link text-white" href="<?= BASE_URL . 'privacy-policy?tab=1' ?>"><u>Central de
-                                    plantões</u></a>
+                            <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'privacy-policy?tab=1' */ ?>"><u>Central de
+                                    plantões</u></a>-->
                             <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'central-vagas?tab=1' */ ?>"><u>Portal de
                                     vagas</u></a>-->
-                            <a class="nav-link text-white" href="<?= BASE_URL . 'cursos' ?>"><u>Central de
-                                    cursos</u></a>
+                            <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'cursos' */ ?>"><u>Central de
+                                    cursos</u></a>-->
                             <!--                            <a class="nav-link text-white" href="--><?php //= BASE_URL ?><!--"><u>Clube de descontos</u></a>-->
                         <?php else: ?>
-                            <a class="nav-link text-white" role="button" data-bs-toggle="modal"
+                            <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
                                data-bs-target="#modal_unauthorized" data-redirect="privacy-policy?tab=1">Central de
-                                plantões</a>
+                                plantões</a>-->
                             <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
                                data-bs-target="#modal_unauthorized" data-redirect="central-vagas?tab=1">Portal de
                                 vagas</a>-->
-                            <a class="nav-link text-white" role="button" data-bs-toggle="modal"
-                               data-bs-target="#modal_unauthorized" data-redirect="cursos">Central de cursos</a>
+                            <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
+                               data-bs-target="#modal_unauthorized" data-redirect="cursos">Central de cursos</a>-->
                             <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
                                data-bs-target="#modal_unauthorized" data-redirect="index">Clube de descontos</a>-->
                         <?php endif; ?>
@@ -661,7 +660,7 @@ $serviceFamilies = array_column($result, 'name');
                                 <a class="nav-link text-white"
                                    href="<?= BASE_URL . 'User.php/logout' ?>"><u>Sair</u></a>
                             </div>
-                        <?php else: ?>
+                        <?php elseif ($_SERVER['SCRIPT_NAME'] !== '/index.php'): ?>
                             <hr class="d-lg-none my-1 opacity-50 text-white">
                             <a class="nav-link text-white" role="button" data-bs-toggle="modal"
                                data-bs-target="#modal_login">Entrar</a>
@@ -1176,7 +1175,8 @@ $serviceFamilies = array_column($result, 'name');
                 <p style="font-size: 18px;">Para entrar na plataforma, faça o login.</p>
             </div>
             <div class="modal-body text-center" id="welcome_message_2" style="display: none;">
-                <p style="font-size: 18px;">Seja <span id="welcome_status">bem-vindo</span> ao Ecossistema "TrataFeridas".
+                <p style="font-size: 18px;">Seja <span id="welcome_status">bem-vindo</span> ao Ecossistema
+                    "TrataFeridas".
                     Como afiliado você participará do resultado financeiro de todos os membros que você indicar e que
                     vierem a efetivamente se inscrever no ecossistema, isso por todo o tempo que permanecerem ativos na
                     plataforma.

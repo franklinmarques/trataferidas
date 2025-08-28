@@ -42,7 +42,7 @@ if (isset($_POST['form1'])) {
     if ($valid == 1) {
         if ($_POST['adv_type'] == 'Adsense Code') {
 
-            if (isset($_POST['previous_photo'])) {
+            if (is_file('../assets/uploads/' . ($_POST['previous_photo'] ?? ''))) {
                 unlink('../assets/uploads/' . $_POST['previous_photo']);
             }
 
@@ -54,7 +54,7 @@ if (isset($_POST['form1'])) {
                 $statement = $pdo->prepare("UPDATE tbl_advertisement SET adv_location=?,adv_type=?, state_id=?, city_id=?, company_id=?, adv_url=?,adv_adsense_code=? WHERE adv_id=?");
                 $statement->execute([$_POST['adv_location'], $_POST['adv_type'], $_POST['state_id'], $_POST['city_id'], $_POST['company_id'], $_POST['adv_url'], '', $_REQUEST['id']]);
             } else {
-                if (isset($_POST['previous_photo'])) {
+                if (is_file('../assets/uploads/' . ($_POST['previous_photo'] ?? ''))) {
                     unlink('../assets/uploads/' . $_POST['previous_photo']);
                 }
 
@@ -76,8 +76,9 @@ if (isset($_POST['form1'])) {
     if ($previousPhoto) {
         $statement = $pdo->prepare("UPDATE tbl_advertisement SET adv_photo=null WHERE adv_id=?");
         $statement->execute([$_REQUEST['id']]);
-
-        unlink('../assets/uploads/' . $previousPhoto);
+        if (is_file('../assets/uploads/' . $previousPhoto)) {
+            unlink('../assets/uploads/' . $previousPhoto);
+        }
     }
 
     $success_message = 'O anúncio foi atualizado com sucesso.';

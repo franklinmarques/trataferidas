@@ -56,7 +56,9 @@ if (isset($_POST['form2'])) {
     if ($valid == 1) {
 
         // removing the existing photo
-        unlink('../assets/uploads/' . $_SESSION['user']['photo']);
+        if (is_file('../assets/uploads/' . ($_SESSION['user']['photo'] ?? ''))) {
+            unlink('../assets/uploads/' . $_SESSION['user']['photo']);
+        }
 
         // updating the data
         $final_name = 'user-' . $_SESSION['user']['id'] . '.' . $ext;

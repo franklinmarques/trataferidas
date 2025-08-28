@@ -100,7 +100,9 @@ if (isset($_POST['form1'])) {
         // If previous image found and user want to change the photo
         if ($previous_photo != '' && $path != '') {
 
-            unlink('../assets/uploads/' . $previous_photo);
+            if (is_file('../assets/uploads/' . $previous_photo)) {
+                unlink('../assets/uploads/' . $previous_photo);
+            }
 
             $final_name = 'news-' . $_REQUEST['id'] . '.' . $ext;
             move_uploaded_file($path_tmp, '../assets/uploads/' . $final_name);
@@ -118,7 +120,9 @@ if (isset($_POST['form1'])) {
         $statement = $pdo->prepare("UPDATE tbl_news SET photo=null WHERE news_id=?");
         $statement->execute([$_REQUEST['id']]);
 
-        unlink('../assets/uploads/' . $previousPhoto);
+        if (is_file('../assets/uploads/' . $previousPhoto)) {
+            unlink('../assets/uploads/' . $previousPhoto);
+        }
     }
 
     $success_message = 'Notícia atualizada com sucesso!';

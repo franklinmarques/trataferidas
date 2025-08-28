@@ -36,7 +36,9 @@ if (isset($_POST['form1'])) {
             $statement = $pdo->prepare("UPDATE tbl_file SET file_title=? WHERE file_id=?");
             $statement->execute([$_POST['file_title'], $_REQUEST['id']]);
         } else {
-            unlink('../assets/uploads/' . $_POST['previous_file']);
+            if (is_file('../assets/uploads/' . ($_POST['previous_file'] ?? ''))) {
+                unlink('../assets/uploads/' . $_POST['previous_file']);
+            }
 
             $final_name = 'file-' . $_REQUEST['id'] . '.' . $ext;
             move_uploaded_file($path_tmp, '../assets/uploads/' . $final_name);

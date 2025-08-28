@@ -163,7 +163,7 @@ function deletePhoto($pdo): false|string
     $statement->execute([$userID]);
     $result = $statement->fetch();
 
-    if (!empty($result['photo'])) {
+    if (is_file('assets/uploads/' . $result['photo'])) {
         if (!unlink('assets/uploads/' . $result['photo'])) {
             return (json_encode(['photo' => 'Não foi possível excluir a foto.']));
         }

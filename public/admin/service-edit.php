@@ -47,7 +47,9 @@ if (isset($_POST['form1'])) {
             $statement->execute([$_POST['name'], $_POST['category'], $_POST['family_id'] ?: null, $_POST['status'], $_POST['short_des'], $_POST['des'], $_REQUEST['id']]);
         } else {
 
-            unlink('../assets/uploads/' . $_POST['current_photo']);
+            if (is_file('../assets/uploads/' . ($_POST['current_photo'] ?? ''))) {
+                unlink('../assets/uploads/' . $_POST['current_photo']);
+            }
 
             $final_name = 'service-' . $_REQUEST['id'] . '.' . $ext;
             move_uploaded_file($path_tmp, '../assets/uploads/' . $final_name);
@@ -65,7 +67,9 @@ if (isset($_POST['form1'])) {
         $statement = $pdo->prepare("UPDATE tbl_service SET photo=null WHERE id=?");
         $statement->execute([$_REQUEST['id']]);
 
-        unlink('../assets/uploads/' . $currentPhoto);
+        if (is_file('../assets/uploads/' . $currentPhoto)) {
+            unlink('../assets/uploads/' . $currentPhoto);
+        }
     }
 
     $success_message = 'Profissional atualizado com sucesso!';

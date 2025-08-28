@@ -27,7 +27,7 @@ $row = $statement->fetch(PDO::FETCH_ASSOC);
 $photo = $row['company_logo'];
 
 // Unlink the photo
-if ($photo != '') {
+if (is_file('../assets/uploads/' . $photo)) {
     unlink('../assets/uploads/' . $photo);
 }
 

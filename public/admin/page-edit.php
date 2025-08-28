@@ -54,7 +54,9 @@ if (isset($_POST['form1'])) {
             $statement->execute([$_POST['page_name'], $_POST['page_content'], $_POST['page_layout'], $_POST['status'], $_POST['meta_title'], $_POST['meta_keyword'], $_POST['meta_description'], $_REQUEST['id']]);
         } else {
 
-            unlink('../assets/uploads/' . $_POST['current_banner']);
+            if (is_file('../assets/uploads/' . ($_POST['current_banner'] ?? ''))) {
+                unlink('../assets/uploads/' . $_POST['current_banner']);
+            }
 
             $final_name = 'page-banner-' . $_REQUEST['id'] . '.' . $ext;
             move_uploaded_file($path_tmp, '../assets/uploads/' . $final_name);

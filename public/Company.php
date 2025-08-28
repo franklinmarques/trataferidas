@@ -1200,7 +1200,7 @@ function deleteOfferPhoto($pdo): false|string
     $statement->execute([$_POST['id']]);
     $result = $statement->fetch();
 
-    if (!empty($result[$field])) {
+    if (is_file('assets/uploads/' . $result[$field])) {
         unlink('assets/uploads/' . $result[$field]);
     }
 
@@ -1402,8 +1402,8 @@ function deleteProductPhoto($pdo): false|string
     } catch (Exception $e) {
         return json_encode(['erro' => 'Não foi possível excluir a foto.']);
     }
-    if (!empty($result['photo'])) {
-        @unlink(BASE_URL . 'assets/uploads/' . $result['photo']);
+    if (is_file(BASE_URL . 'assets/uploads/' . $result['photo'])) {
+        unlink(BASE_URL . 'assets/uploads/' . $result['photo']);
     }
 
     return json_encode(['status' => true]);
@@ -1428,14 +1428,14 @@ function deleteProduct($pdo)
         exit(json_encode(['erro' => 'Nenhum registro foi excluído, tente mais tarde.']));
     }
 
-    if (!empty($result['photo'])) {
-        @unlink(BASE_URL . 'assets/uploads/' . $result['photo']);
+    if (is_file(BASE_URL . 'assets/uploads/' . $result['photo'])) {
+        unlink(BASE_URL . 'assets/uploads/' . $result['photo']);
     }
-    if (!empty($result['photo2'])) {
-        @unlink(BASE_URL . 'assets/uploads/' . $result['photo2']);
+    if (is_file(BASE_URL . 'assets/uploads/' . $result['photo2'])) {
+        unlink(BASE_URL . 'assets/uploads/' . $result['photo2']);
     }
-    if (!empty($result['photo3'])) {
-        @unlink(BASE_URL . 'assets/uploads/' . $result['photo3']);
+    if (is_file(BASE_URL . 'assets/uploads/' . $result['photo3'])) {
+        unlink(BASE_URL . 'assets/uploads/' . $result['photo3']);
     }
 
     return json_encode(['status' => true]);

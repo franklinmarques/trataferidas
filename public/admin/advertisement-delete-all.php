@@ -16,7 +16,9 @@ $statement = $pdo->prepare('SELECT * FROM tbl_advertisement WHERE company_id IS 
 $statement->execute();
 $result = $statement->fetchAll(PDO::FETCH_ASSOC);
 foreach ($result as $row) {
-    unlink('../assets/uploads/' . $row['photo']);
+    if (is_file('../assets/uploads/' . $row['photo'])) {
+        unlink('../assets/uploads/' . $row['photo']);
+    }
 }
 
 // Delete from tbl_advertisement
