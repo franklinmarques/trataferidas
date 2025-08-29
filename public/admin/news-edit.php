@@ -54,7 +54,7 @@ if (isset($_POST['form1'])) {
         $publisher = $_POST['publisher'];
     }
 
-    $videoUrl = strlen($_POST['video_url']) > 0 ? $_POST['video_url'] : null;
+    $videoUrl = strlen($_POST['video_url']) > 0 ? $_POST['video_url'] : '';
     if (str_contains($videoUrl, 'youtube.com') or str_contains($videoUrl, 'youtu.be')) {
         $videoUrl = str_replace(['www.youtube.com/watch?v=', 'youtu.be/'], 'www.youtube.com/embed/', $videoUrl);
     }

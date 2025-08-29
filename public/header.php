@@ -572,104 +572,112 @@ $serviceFamilies = array_column($result, 'name');
                        href="<?= BASE_URL ?>contact"><i class="fa fa-envelope text-light"></i></a>
                 </div>
 
-                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false"
-                        aria-label="Toggle navigation">
-                    <?php if (isset($_SESSION['user'])): ?>
-                        <span class="text-white me-2"
-                              style="font-size: 16px;">Olá, <?= mb_strimwidth($_SESSION['user']['name'], 0, 12, '...') ?></span>
-                    <?php endif; ?>
-                    <span class="fa fa-bars text-white"></span>
-                </button>
-                <div class="collapse navbar-collapse justify-content-between" id="navbarNavAltMarkup">
-                    <div class="navbar-nav d-lg-none">
-                        <hr class="d-lg-none my-1 opacity-50 text-white">
-                        <a role="button" class="nav-link text-white" onclick="exibirModalBoasVindas();">Como
-                            funciona</a>
-                        <a role="button" class="nav-link text-white" onclick="exibirModalAfiliados();">Quero ser um
-                            afiliado</a>
-                        <a role="button" class="nav-link text-white" onclick="exibirModalDivulgacao();">Divulgue
-                            gratuitamente</a>
-                    </div>
-                    <div class="navbar-nav">
+                <?php if ($_SERVER['SCRIPT_NAME'] !== '/index.php'): ?>
+                    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup"
+                            aria-expanded="false"
+                            aria-label="Toggle navigation">
                         <?php if (isset($_SESSION['user'])): ?>
-                            <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'privacy-policy?tab=1' */ ?>"><u>Central de
-                                    plantões</u></a>-->
-                            <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'central-vagas?tab=1' */ ?>"><u>Portal de
-                                    vagas</u></a>-->
-                            <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'cursos' */ ?>"><u>Central de
-                                    cursos</u></a>-->
-                            <!--                            <a class="nav-link text-white" href="--><?php //= BASE_URL ?><!--"><u>Clube de descontos</u></a>-->
-                        <?php else: ?>
-                            <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
-                               data-bs-target="#modal_unauthorized" data-redirect="privacy-policy?tab=1">Central de
-                                plantões</a>-->
-                            <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
-                               data-bs-target="#modal_unauthorized" data-redirect="central-vagas?tab=1">Portal de
-                                vagas</a>-->
-                            <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
-                               data-bs-target="#modal_unauthorized" data-redirect="cursos">Central de cursos</a>-->
-                            <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
-                               data-bs-target="#modal_unauthorized" data-redirect="index">Clube de descontos</a>-->
+                            <span class="text-white me-2"
+                                  style="font-size: 16px;">Olá, <?= mb_strimwidth($_SESSION['user']['name'], 0, 12, '...') ?></span>
                         <?php endif; ?>
-                    </div>
-                    <div class="navbar-nav">
-                        <?php if (isset($_SESSION['user'])): ?>
-                            <div class="d-none d-lg-block">
-                                <div class="nav-item dropdown d-none d-lg-block">
-                                    <a class="nav-link dropdown-toggle text-white" href="#" role="button"
-                                       data-bs-toggle="dropdown" aria-expanded="false">
-                                        Olá, <?= mb_strimwidth($_SESSION['user']['name'], 0, 12, '...') ?>
-                                    </a>
-                                    <ul class="dropdown-menu">
-                                        <li>
-                                            <?php if ($_SESSION['user']['role'] == 'Admin'): ?>
-                                                <a class="dropdown-item" href="<?= ADMIN_URL ?>" target="_blank">Área do
-                                                    administrador</a>
-                                            <?php elseif ($_SESSION['user']['role'] == 'Professional'): ?>
-                                                <a class="dropdown-item" href="<?= BASE_URL ?>about">Área do
-                                                    profissional</a>
-                                            <?php elseif (in_array($_SESSION['user']['role'], ['Product Company', 'Service Company'])): ?>
-                                                <a class="dropdown-item" href="<?= BASE_URL ?>area-da-empresa">Área do
-                                                    fornecedor</a>
-                                            <?php endif; ?>
-                                        </li>
-                                        <li><a class="dropdown-item" role="button" onclick="set_profile();">Editar
-                                                perfil</a></li>
-                                        <li>
-                                            <hr class="dropdown-divider">
-                                        </li>
-                                        <li><a class="dropdown-item" href="<?= BASE_URL . 'User.php/logout' ?>">Sair</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="d-lg-none">
-                                <hr class="my-1 opacity-50 text-white">
-                                <?php if ($_SESSION['user']['role'] == 'Admin'): ?>
-                                    <a class="nav-link text-white" href="<?= ADMIN_URL ?>" target="_blank"><u>Área do
-                                            administrador</u></a>
-                                <?php elseif ($_SESSION['user']['role'] == 'Professional'): ?>
-                                    <a class="nav-link text-white" href="<?= BASE_URL ?>about"><u>Área do
-                                            profissional</u></a>
-                                <?php elseif (in_array($_SESSION['user']['role'], ['Product Company', 'Service Company'])): ?>
-                                    <a class="nav-link text-white" href="<?= BASE_URL ?>area-da-empresa"><u>Área do
-                                            fornecedor</u></a>
-                                <?php endif; ?>
-                                <a class="nav-link text-white" role="button" onclick="set_profile();">Editar perfil</a>
-                                <a class="nav-link text-white"
-                                   href="<?= BASE_URL . 'User.php/logout' ?>"><u>Sair</u></a>
-                            </div>
-                        <?php elseif ($_SERVER['SCRIPT_NAME'] !== '/index.php'): ?>
+                        <span class="fa fa-bars text-white"></span>
+                    </button>
+                    <div class="collapse navbar-collapse justify-content-between" id="navbarNavAltMarkup">
+                        <div class="navbar-nav d-lg-none">
                             <hr class="d-lg-none my-1 opacity-50 text-white">
-                            <a class="nav-link text-white" role="button" data-bs-toggle="modal"
-                               data-bs-target="#modal_login">Entrar</a>
-                            <span class="d-none d-lg-block text-white py-2">|</span>
-                            <a class="nav-link text-white" role="button" data-bs-toggle="modal"
-                               data-bs-target="#modal_register">Cadastre-se</a>
-                        <?php endif; ?>
+                            <a role="button" class="nav-link text-white" onclick="exibirModalBoasVindas();">Como
+                                funciona</a>
+                            <a role="button" class="nav-link text-white" onclick="exibirModalAfiliados();">Quero ser um
+                                afiliado</a>
+                            <a role="button" class="nav-link text-white" onclick="exibirModalDivulgacao();">Divulgue
+                                gratuitamente</a>
+                        </div>
+                        <div class="navbar-nav">
+                            <?php if (isset($_SESSION['user'])): ?>
+                                <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'privacy-policy?tab=1' */ ?>"><u>Central de
+                                    plantões</u></a>-->
+                                <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'central-vagas?tab=1' */ ?>"><u>Portal de
+                                    vagas</u></a>-->
+                                <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'cursos' */ ?>"><u>Central de
+                                    cursos</u></a>-->
+                                <!--                            <a class="nav-link text-white" href="--><?php //= BASE_URL ?><!--"><u>Clube de descontos</u></a>-->
+                            <?php else: ?>
+                                <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
+                                   data-bs-target="#modal_unauthorized" data-redirect="privacy-policy?tab=1">Central de
+                                    plantões</a>-->
+                                <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
+                                   data-bs-target="#modal_unauthorized" data-redirect="central-vagas?tab=1">Portal de
+                                    vagas</a>-->
+                                <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
+                                   data-bs-target="#modal_unauthorized" data-redirect="cursos">Central de cursos</a>-->
+                                <!--<a class="nav-link text-white" role="button" data-bs-toggle="modal"
+                                   data-bs-target="#modal_unauthorized" data-redirect="index">Clube de descontos</a>-->
+                            <?php endif; ?>
+                        </div>
+                        <div class="navbar-nav">
+                            <?php if (isset($_SESSION['user'])): ?>
+                                <div class="d-none d-lg-block">
+                                    <div class="nav-item dropdown d-none d-lg-block">
+                                        <a class="nav-link dropdown-toggle text-white" href="#" role="button"
+                                           data-bs-toggle="dropdown" aria-expanded="false">
+                                            Olá, <?= mb_strimwidth($_SESSION['user']['name'], 0, 12, '...') ?>
+                                        </a>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <?php if ($_SESSION['user']['role'] == 'Admin'): ?>
+                                                    <a class="dropdown-item" href="<?= ADMIN_URL ?>" target="_blank">Área
+                                                        do
+                                                        administrador</a>
+                                                <?php elseif ($_SESSION['user']['role'] == 'Professional'): ?>
+                                                    <a class="dropdown-item" href="<?= BASE_URL ?>about">Área do
+                                                        profissional</a>
+                                                <?php elseif (in_array($_SESSION['user']['role'], ['Product Company', 'Service Company'])): ?>
+                                                    <a class="dropdown-item" href="<?= BASE_URL ?>area-da-empresa">Área
+                                                        do
+                                                        fornecedor</a>
+                                                <?php endif; ?>
+                                            </li>
+                                            <li><a class="dropdown-item" role="button" onclick="set_profile();">Editar
+                                                    perfil</a></li>
+                                            <li>
+                                                <hr class="dropdown-divider">
+                                            </li>
+                                            <li><a class="dropdown-item"
+                                                   href="<?= BASE_URL . 'User.php/logout' ?>">Sair</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="d-lg-none">
+                                    <hr class="my-1 opacity-50 text-white">
+                                    <?php if ($_SESSION['user']['role'] == 'Admin'): ?>
+                                        <a class="nav-link text-white" href="<?= ADMIN_URL ?>" target="_blank"><u>Área
+                                                do
+                                                administrador</u></a>
+                                    <?php elseif ($_SESSION['user']['role'] == 'Professional'): ?>
+                                        <a class="nav-link text-white" href="<?= BASE_URL ?>about"><u>Área do
+                                                profissional</u></a>
+                                    <?php elseif (in_array($_SESSION['user']['role'], ['Product Company', 'Service Company'])): ?>
+                                        <a class="nav-link text-white" href="<?= BASE_URL ?>area-da-empresa"><u>Área do
+                                                fornecedor</u></a>
+                                    <?php endif; ?>
+                                    <a class="nav-link text-white" role="button" onclick="set_profile();">Editar
+                                        perfil</a>
+                                    <a class="nav-link text-white"
+                                       href="<?= BASE_URL . 'User.php/logout' ?>"><u>Sair</u></a>
+                                </div>
+                            <?php else: ?>
+                                <hr class="d-lg-none my-1 opacity-50 text-white">
+                                <a class="nav-link text-white" role="button" data-bs-toggle="modal"
+                                   data-bs-target="#modal_login">Entrar</a>
+                                <span class="d-none d-lg-block text-white py-2">|</span>
+                                <a class="nav-link text-white" role="button" data-bs-toggle="modal"
+                                   data-bs-target="#modal_register">Cadastre-se</a>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                </div>
+                <?php endif; ?>
             </div>
         </nav>
 

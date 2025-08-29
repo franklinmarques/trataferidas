@@ -1107,8 +1107,22 @@ $buscaProdutos = array_column($companyProductsResult, 'name');
     }
 
     #login_site_bg {
+        position: relative;
+    }
+
+    #login_site_bg:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
         background-image: url(<?= BASE_URL . 'images/' . $login_site_bg ?>);
-        object-fit: cover;
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        opacity: .3;
+        z-index: -1;
     }
 
 </style>
@@ -1755,7 +1769,7 @@ $advertisers = $q->fetchAll();
 </div>
 
 
-<?php if ($job_by_company_status === 'Show'): ?>
+<?php if ($job_by_company_status === 'Show' or false): ?>
     <div class="job-company" style="padding-top: 1px !important;">
         <div class="container">
 
