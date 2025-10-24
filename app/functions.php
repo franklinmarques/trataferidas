@@ -92,3 +92,24 @@ function removeAccents($str): false|string
 {
     return iconv('UTF-8', 'ASCII', $str);
 }
+
+function is_mobile(): bool
+{
+    if (empty($_SERVER['HTTP_USER_AGENT'])) {
+        return false; // No user agent, assume not mobile
+    }
+    $user_agent = strtolower($_SERVER['HTTP_USER_AGENT']);
+    // Check for common mobile device keywords
+    if (str_contains($user_agent, 'mobile') ||
+        str_contains($user_agent, 'android') ||
+        str_contains($user_agent, 'silk/') ||
+        str_contains($user_agent, 'kindle') ||
+        str_contains($user_agent, 'blackberry') ||
+        str_contains($user_agent, 'opera mini') ||
+        str_contains($user_agent, 'opera mobi') ||
+        str_contains($user_agent, 'iphone') || // Specific iOS devices
+        str_contains($user_agent, 'ipad')) {
+        return true;
+    }
+    return false;
+}

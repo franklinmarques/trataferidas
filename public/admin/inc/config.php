@@ -31,11 +31,11 @@ $dbuser = $_ENV['BD_USER'] ?? 'abcbr304_jobsfre';
 $dbpass = $_ENV['BD_PASS'] ?? 'g6P7ygy3C9uberab@314';
 
 // Defining base url
-define('BASE_URL', $_ENV['APP_URL'] ?? 'https://www.trataferidas.com.br/'); // If you use subdomain, mention that here
+//define('BASE_URL', $_ENV['APP_URL'] ?? 'https://www.trataferidas.com.br/'); // If you use subdomain, mention that here
 
 // Getting Admin url
-define('ADMIN_URL', BASE_URL . 'admin' . '/');
-define('APP_CUIDADOR_URL', BASE_URL . 'cuidador' . '/');
+//define('ADMIN_URL', BASE_URL . 'admin' . '/');
+//define('APP_CUIDADOR_URL', BASE_URL . 'cuidador' . '/');
 
 try {
     $pdo = new PDO("mysql:host=$dbhost;dbname=$dbname;charset=utf8", $dbuser, $dbpass);

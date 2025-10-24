@@ -12,6 +12,13 @@ $privateUrls = array_unique(array_filter(array_column($menu_url, 'menu')));
 $unauthorizedUrl = !isset($_SESSION['user']) ? $privateUrls : [];
 ?>
 
+<!-- Google Tag Manager (noscript) -->
+<noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MQX3QC8P"
+            height="0" width="0" style="display:none;visibility:hidden"></iframe>
+</noscript>
+<!-- End Google Tag Manager (noscript) -->
+
 <!--Js-->
 <script src="<?= BASE_URL ?>js/jquery-3.4.1.min.js"></script>
 <script src="<?= BASE_URL ?>js/jquery-ui.js"></script>
@@ -147,6 +154,9 @@ $unauthorizedUrl = !isset($_SESSION['user']) ? $privateUrls : [];
         $.each(json, (key, value) => {
             const input = $(form).find('[name="' + key + '"]');
             if (input.length === 0) {
+                return;
+            }
+            if (input.is(':file')) {
                 return;
             }
             if (input.is(':radio')) {

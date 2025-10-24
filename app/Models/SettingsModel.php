@@ -75,6 +75,8 @@ class SettingsModel extends Model
     public string $partner_status;
     public string $color_front_end;
     public string $color_back_end;
+    public string $color_text;
+    public string $color_button;
     public null|string $professional_welcome_message;
     public null|string $contractor_welcome_message;
     public null|string $company_welcome_message;

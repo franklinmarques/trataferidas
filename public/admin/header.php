@@ -224,7 +224,7 @@ $cur_page = substr($_SERVER["SCRIPT_NAME"], strrpos($_SERVER["SCRIPT_NAME"], "/"
                 <li class="treeview <?= in_array($cur_page, ['service-add.php', 'service.php', 'service-edit.php', 'default-service.php', 'default-product.php', 'experience.php']) ? 'active' : '' ?>">
                     <a href="#">
                         <i class="fa fa-hand-o-right"></i>
-                        <span>Seção de Usuários</span>
+                        <span>Seção de Serviços</span>
                         <span class="pull-right-container">
 								<i class="fa fa-angle-left pull-right"></i>
 							</span>

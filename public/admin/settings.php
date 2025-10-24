@@ -651,8 +651,8 @@ if (isset($_POST['form_banner_service'])) {
 
 if (isset($_POST['form_color'])) {
     // updating the database
-    $statement = $pdo->prepare("UPDATE tbl_settings SET color_front_end=?, color_back_end=? WHERE id=1");
-    $statement->execute([$_POST['color_front_end'], $_POST['color_back_end']]);
+    $statement = $pdo->prepare("UPDATE tbl_settings SET color_front_end=?, color_back_end=?, color_text=?, color_button=? WHERE id=1");
+    $statement->execute([$_POST['color_front_end'], $_POST['color_back_end'], $_POST['color_text'], $_POST['color_button']]);
 
     $success_message = 'As configurações de cores foram atualizadas com sucesso.';
 }
@@ -869,6 +869,13 @@ if (isset($_POST['form_home_caregiver_schedule'])) {
     }
 }
 
+if (isset($_POST['form_ai'])) {
+    $statement = $pdo->prepare("UPDATE tbl_settings SET ai_enabled=?, ai_element_code=? WHERE id=1");
+    $statement->execute([$_POST['ai_enabled'] ?? 0, $_POST['ai_element_code'] ?: null]);
+
+    $success_message = 'Inteligência Artificial configurada com sucesso.';
+}
+
 $formDeletePhoto = [
         'form_delete_photo_logo',
         'form_delete_photo_logo_admin',
@@ -981,6 +988,8 @@ $partner_title = $row['partner_title'] ?? '';
 $partner_status = $row['partner_status'] ?? '';
 $color_front_end = $row['color_front_end'] ?? '';
 $color_back_end = $row['color_back_end'] ?? '';
+$color_text = $row['color_text'] ?? '';
+$color_button = $row['color_button'] ?? '';
 $meta_title_search_result_page = $row['meta_title_search_result_page'] ?? '';
 $meta_keyword_search_result_page = $row['meta_keyword_search_result_page'] ?? '';
 $meta_description_search_result_page = $row['meta_description_search_result_page'] ?? '';
@@ -994,6 +1003,8 @@ $professional_welcome_message = $row['professional_welcome_message'] ?? '';
 $affiliate_welcome_message = $row['affiliate_welcome_message'] ?? '';
 $contractor_welcome_message = $row['contractor_welcome_message'] ?? '';
 $company_welcome_message = $row['company_welcome_message'] ?? '';
+$ai_enabled = $row['ai_enabled'] ?? '';
+$ai_element_code = $row['ai_element_code'] ?? '';
 
 ?>
     <section class="content-header">
@@ -1108,6 +1119,12 @@ $company_welcome_message = $row['company_welcome_message'] ?? '';
                             <button class="nav-link" id="tab_15" data-bs-toggle="tab" data-bs-target="#tab_pane_15"
                                     type="button" role="tab" aria-controls="tab_pane_15" aria-selected="false">Home
                                 site/agenda cuidador
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab_16" data-bs-toggle="tab" data-bs-target="#tab_pane_16"
+                                    type="button" role="tab" aria-controls="tab_pane_16" aria-selected="false">
+                                I. A.
                             </button>
                         </li>
                     </ul>
@@ -2415,6 +2432,28 @@ $company_welcome_message = $row['company_welcome_message'] ?? '';
                                             </div>
                                         </div>
                                         <div class="form-group row">
+                                            <label for="color_text" class="col-sm-2 control-label text-end"><strong>Cor
+                                                    do texto</strong></label>
+                                            <div class="col-sm-2">
+                                                <input type="text" id="color_text" name="color_text"
+                                                       class="form-control jscolor" value="<?= $color_text ?>">
+                                            </div>
+                                            <div class="col-sm-2">
+                                                <span class="help-block">Original: #0D6EFD</span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label for="color_button" class="col-sm-2 control-label text-end"><strong>Cor
+                                                    do botão</strong></label>
+                                            <div class="col-sm-2">
+                                                <input type="text" id="color_button" name="color_button"
+                                                       class="form-control jscolor" value="<?= $color_button ?>">
+                                            </div>
+                                            <div class="col-sm-2">
+                                                <span class="help-block">Original: #0D6EFD</span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
                                             <label for="" class="col-sm-2 control-label"></label>
                                             <div class="col-sm-6">
                                                 <button type="submit" class="btn btn-success pull-left"
@@ -2682,6 +2721,43 @@ $company_welcome_message = $row['company_welcome_message'] ?? '';
                                                 <button type="submit" class="btn btn-success pull-left"
                                                         name="form_home_caregiver_schedule">
                                                     Atualizar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="tab-pane" id="tab_pane_16" role="tabpanel" aria-labelledby="tab_16" tabindex="0">
+                            <h3 style="font-size: 18px;">Inteligência Artificial</h3>
+                            <form class="form-horizontal" action="" method="post">
+                                <div class="box box-info">
+                                    <div class="box-body">
+                                        <div class="form-group row">
+                                            <div class="form-check col offset-2">
+                                                <input class="form-check-input" type="checkbox" value="1"
+                                                       name="ai_enabled"
+                                                       id="ai_enabled"<?= $ai_enabled ? ' checked' : '' ?>>
+                                                <label class="form-check-label" for="ai_enabled">
+                                                    Ativar I.A. de atendimento (Home)
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label for="ai_element_code"
+                                                   class="col-sm-2 control-label text-end"><strong>Embeded</strong></label>
+                                            <div class="col-sm-6">
+                                                <textarea name="ai_element_code" id="ai_element_code"
+                                                          class="form-control"
+                                                          rows="10"><?= $ai_element_code ?></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label for="" class="col-sm-2 control-label"></label>
+                                            <div class="col-sm-6">
+                                                <button type="submit" class="btn btn-success pull-left" name="form_ai">
+                                                    Salvar
                                                 </button>
                                             </div>
                                         </div>

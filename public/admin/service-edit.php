@@ -40,23 +40,47 @@ if (isset($_POST['form1'])) {
         }
     }
 
+    $path2 = $_FILES['modal_image_content']['name'];
+    $path_tmp2 = $_FILES['modal_image_content']['tmp_name'];
+    $ai_id2 = $ext2 = '';
+
+    if ($path2 != '') {
+        $ext2 = pathinfo($path2, PATHINFO_EXTENSION);
+        $file_name2 = basename($path2, '.' . $ext);
+        if ($ext2 != 'jpg' && $ext2 != 'png' && $ext2 != 'jpeg' && $ext2 != 'gif' && $ext2 != 'JPG' && $ext2 != 'PNG' && $ext2 != 'JPEG' && $ext2 != 'GIF') {
+            $valid = 0;
+            $error_message .= 'Você deve fazer upload de um arquivo jpg, jpeg, gif ou png<br>';
+        }
+    }
+
     if ($valid == 1) {
 
-        if ($path == '') {
-            $statement = $pdo->prepare("UPDATE tbl_service SET name=?, category=?, family_id=?, status=?, short_des=?, des=? WHERE id=?");
-            $statement->execute([$_POST['name'], $_POST['category'], $_POST['family_id'] ?: null, $_POST['status'], $_POST['short_des'], $_POST['des'], $_REQUEST['id']]);
-        } else {
+        $statement = $pdo->prepare("SELECT * FROM tbl_service WHERE id=?");
+        $statement->execute([$_REQUEST['id']]);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
 
+        if ($path) {
             if (is_file('../assets/uploads/' . ($_POST['current_photo'] ?? ''))) {
                 unlink('../assets/uploads/' . $_POST['current_photo']);
             }
-
             $final_name = 'service-' . $_REQUEST['id'] . '.' . $ext;
             move_uploaded_file($path_tmp, '../assets/uploads/' . $final_name);
-
-            $statement = $pdo->prepare("UPDATE tbl_service SET name=?, category=?, family_id=?, status=?, short_des=?, des=?, photo=? WHERE id=?");
-            $statement->execute([$_POST['name'], $_POST['category'], $_POST['family_id'], $_POST['status'], $_POST['short_des'], $_POST['des'], $final_name, $_REQUEST['id']]);
+        } else {
+            $final_name = $row['photo'] ?? null;
         }
+
+        if ($path2) {
+            if (is_file('../assets/uploads/' . ($_POST['modal_image_content'] ?? ''))) {
+                unlink('../assets/uploads/' . $_POST['modal_image_content']);
+            }
+            $final_name2 = 'service-modal-' . $_REQUEST['id'] . '.' . $ext2;
+            move_uploaded_file($path_tmp2, '../assets/uploads/' . $final_name2);
+        } else {
+            $final_name2 = $row['modal_image_content'] ?? null;
+        }
+
+        $statement = $pdo->prepare("UPDATE tbl_service SET name=?, category=?, family_id=?, status=?, short_des=?, des=?, photo=?, modal_image_content=? WHERE id=?");
+        $statement->execute([$_POST['name'], $_POST['category'], $_POST['family_id'] ?: $row['family_id'] ?? null, $_POST['status'], $_POST['short_des'], $_POST['des'], $final_name, $final_name2, $_REQUEST['id']]);
 
         $success_message = 'Profissional atualizado com sucesso!';
     }
@@ -69,6 +93,20 @@ if (isset($_POST['form1'])) {
 
         if (is_file('../assets/uploads/' . $currentPhoto)) {
             unlink('../assets/uploads/' . $currentPhoto);
+        }
+    }
+
+    $success_message = 'Profissional atualizado com sucesso!';
+
+} elseif (isset($_POST['form_delete_modal_image_content'])) {
+    $currentModalImageContent = $_POST['current_modal_image_content'];
+
+    if ($currentModalImageContent) {
+        $statement = $pdo->prepare("UPDATE tbl_service SET modal_image_content=null WHERE id=?");
+        $statement->execute([$_REQUEST['id']]);
+
+        if (is_file('../assets/uploads/' . $currentModalImageContent)) {
+            unlink('../assets/uploads/' . $currentModalImageContent);
         }
     }
 
@@ -100,6 +138,7 @@ $status = $row['status'] ?? '';
 $short_des = $row['short_des'] ?? '';
 $des = $row['des'] ?? '';
 $photo = $row['photo'] ?? '';
+$modalImageContent = $row['modal_image_content'] ?? '';
 
 $statement = $pdo->prepare("SELECT * FROM tbl_default_service_families ORDER BY name ASC");
 $statement->execute();
@@ -134,6 +173,7 @@ $services = $statement->fetchAll(PDO::FETCH_ASSOC);
 
                 <form class="form-horizontal" action="" method="post" enctype="multipart/form-data">
                     <input type="hidden" name="current_photo" value="<?= $photo ?>">
+                    <input type="hidden" name="current_modal_image_content" value="<?= $modalImageContent ?>">
                     <div class="box box-info">
                         <div class="box-body">
                             <div class="form-group row">
@@ -230,6 +270,35 @@ $services = $statement->fetchAll(PDO::FETCH_ASSOC);
                                 <label for="" class="col-sm-2 control-label text-end"><strong>Foto</strong></label>
                                 <div class="col-sm-6" style="padding-top: 5px;">
                                     <input type="file" name="photo">(Somente jpg, jpeg, gif e png são permitidos)
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="form-group row mb-2">
+                                <label for="" class="col-sm-2 control-label text-end"><strong>Modal
+                                        existente</strong></label>
+                                <div class="col-sm-9" style="padding-top: 5px;">
+                                    <?php if (is_file('../assets/uploads/' . $modalImageContent)) : ?>
+                                        <img src="<?= BASE_URL . 'assets/uploads/' . $modalImageContent ?>" alt="Modal"
+                                             style="width: 180px;">
+                                    <?php else: ?>
+                                        <img src="<?= BASE_URL . 'assets/uploads/no-photo.jpg' ?>" alt="Modal"
+                                             style="width: 180px;">
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <div class="col offset-2">
+                                    <button type="submit" class="btn btn-sm btn-danger pull-left"
+                                            name="form_delete_modal_image_content"<?= strlen($modalImageContent) > 0 ? '' : ' disabled' ?>>
+                                        Excluir modal existente
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="" class="col-sm-2 control-label text-end"><strong>Modal</strong></label>
+                                <div class="col-sm-6" style="padding-top: 5px;">
+                                    <input type="file" name="modal_image_content">(Somente jpg, jpeg, gif e png são
+                                    permitidos)
                                 </div>
                             </div>
                             <div class="form-group row">

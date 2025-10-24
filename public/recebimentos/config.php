@@ -28,7 +28,7 @@
     const DB_HOST = "162.240.168.203";
     const DB_USER = "abcbr304_jobsfre";
     const DB_PASSWORD = "g6P7ygy3C9uberab@314";
-    const BASE_URL = "/recebimentos";
+//    const BASE_URL = "/recebimentos";
     const URL_RAIZ = "https://trataferidas.com.br/recebimentos";
     const TRANSACOES_DIR = "/public_html/trataferidas.com.br/public/recebimentos/resources/transacoes";
     

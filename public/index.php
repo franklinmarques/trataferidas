@@ -37,6 +37,7 @@ foreach ($result as $row) {
     $partner_title = $row['partner_title'];
     $partner_status = $row['partner_status'];
     $color_front_end = $row['color_front_end'];
+    $color_back_end = $row['color_back_end'];
     $how_many_result_per_page = $row['how_many_result_per_page'];
     $default_location = $row['default_location'];
     $portal_mission = $row['portal_mission'];
@@ -44,6 +45,8 @@ foreach ($result as $row) {
     $background_music_2 = $row['background_music_2'];
     $login_site_bg = $row['login_site_bg'];
     $login_cuidador_bg = $row['login_cuidador_bg'];
+    $ai_enabled = $row['ai_enabled'];
+    $ai_element_code = $row['ai_element_code'];
 }
 
 if (isset($_SESSION['user']['state_id']) and isset($_SESSION['user']['city_id'])) {
@@ -880,9 +883,18 @@ $buscaProdutos = array_column($companyProductsResult, 'name');
             font-size: 2.5rem !important;
         }
 
-        .headline.headline-white h2 {
+        .headline.headline-white h2,
+        .headline.headline-primary h2 {
             font-size: 40px;
         }
+
+
+    }
+
+    .headline.headline-primary h2,
+    .testimonial-text,
+    .testimonial-area .testimonial-gallery .owl-dots .owl-dot.active {
+        color: <?= '#' . $color_back_end ?> !important;
     }
 
     @media only screen and (max-width: 767px) {
@@ -1083,6 +1095,17 @@ $buscaProdutos = array_column($companyProductsResult, 'name');
         margin-right: 4px;
     }
 
+    .btn_whatsapp_index {
+        background-image: url(images/SolicitarContato.png);
+        background-color: transparent;
+        background-size: contain;
+        background-repeat: no-repeat;
+        width: 234px;
+        height: 82px;
+        box-shadow: none;
+        border-radius: 0 !important;
+    }
+
     @media only screen and (max-width: 767px) {
         .category {
             font-size: 0.85rem;
@@ -1091,6 +1114,12 @@ $buscaProdutos = array_column($companyProductsResult, 'name');
         .bg-image {
             width: 12px;
             height: 12px;
+            border-radius: 0 !important;
+        }
+
+        .btn_whatsapp_index {
+            width: 175px;
+            height: 61px;
         }
     }
 
@@ -1126,6 +1155,10 @@ $buscaProdutos = array_column($companyProductsResult, 'name');
     }
 
 </style>
+
+<?php if ($ai_enabled) : ?>
+    <div><?= $ai_element_code ?></div>
+<?php endif; ?>
 
 <audio id="background_music">
     <source src="<?= $background_music ? BASE_URL . 'assets/uploads/' . $background_music : '' ?>" type="audio/mpeg">
@@ -1219,6 +1252,14 @@ $advertisers = $q->fetchAll();
                     ");
     $q->execute();
     $res1 = $q->fetchAll();
+    $q = $pdo->prepare("
+                        SELECT a.*, b.name AS family_name FROM tbl_service a
+                        LEFT JOIN tbl_default_service_families b ON b.id = a.family_id
+                        WHERE a.category = 'Service' AND a.status = 'Active'
+                        ORDER BY a.name ASC
+                    ");
+    $q->execute();
+    $res1x = $q->fetchAll();
 
 
     $q = $pdo->prepare("
@@ -1348,7 +1389,7 @@ $advertisers = $q->fetchAll();
                         <button class="nav-link2 px-3 py-1 fw-bold category btn btn-outline-primary rounded-pill<?= $category != 'Professional' ? '' : ' active' ?>"
                                 id="pills-professionals-tab" data-bs-toggle="pill" data-bs-target="#pills-professionals"
                                 type="button" role="tab" aria-controls="pills-professionals"
-                                aria-selected="<?= $category != 'Professional' ? 'false' : 'true' ?>">Áreas de
+                                aria-selected="<?= $category != 'Professional' ? 'false' : 'true' ?>">Nossas
                             Especialidades
                         </button>
                     </li>
@@ -1357,19 +1398,9 @@ $advertisers = $q->fetchAll();
                                 id="pills-products-tab"
                                 data-bs-toggle="pill" data-bs-target="#pills-products" type="button" role="tab"
                                 aria-controls="pills-products"
-                                aria-selected="<?= $category == 'Product' ? 'true' : 'false' ?>">
-                            Métodos Terapêuticos
+                                aria-selected="<?= $category == 'Product' ? 'true' : 'false' ?>">Nossos Tratamentos
                         </button>
                     </li>
-                    <!--<li class="nav-item mx-2" role="presentation">
-                    <button class="nav-link2 p-1 fw-bold category btn btn-outline-primary rounded-pill<?php /*= $category == 'Service' ? ' active' : '' */ ?>"
-                            id="pills-services-tab"
-                            data-bs-toggle="pill" data-bs-target="#pills-services" type="button" role="tab"
-                            aria-controls="pills-services"
-                            aria-selected="<?php /*= $category == 'Service' ? 'true' : 'false' */ ?>">
-                        <i class="bg-image service_icon"></i> Serviços
-                    </button>
-                </li>-->
                 </ul>
             </div>
         </div>
@@ -1404,12 +1435,12 @@ $advertisers = $q->fetchAll();
                     <hr class="m-1" style="border: 1px solid <?= '#' . ($color_front_end ?? 000) ?>;">
                     <div class="tab-content" id="pills-tabContent">
                         <div class="tab-pane<?= $category != 'Professional' ? '' : ' show active' ?>"
-                             id="pills-professionals" role="tabpanel"
-                             aria-labelledby="pills-professionals-tab" tabindex="0">
+                             id="pills-professionals" role="tabpanel" aria-labelledby="pills-professionals-tab"
+                             tabindex="0">
                             <?php if ($what_we_do_title != ''): ?>
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <div class="headline">
+                                        <div class="headline headline-primary">
                                             <h2><?= $what_we_do_title ?></h2>
                                             <div class="headline-icon"></div>
                                         </div>
@@ -1424,7 +1455,7 @@ $advertisers = $q->fetchAll();
                                         }
                                         ?>
                                         <div class="col-4 col-md-2">
-                                            <a <?= $link ?>>
+                                            <a role="button" onclick="mostrarConteudoModalOstomia('<?= $row['id'] ?>')">
                                                 <div class="service-item">
                                                     <div class="icon"><img
                                                                 src="<?= BASE_URL . 'assets/uploads/' . $row['photo'] ?>"
@@ -1447,87 +1478,129 @@ $advertisers = $q->fetchAll();
                             <?php if ($what_we_do_title_2 != ''): ?>
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <div class="headline">
+                                        <div class="headline hadline-primary">
                                             <h2><?= $what_we_do_title_2 ?></h2>
+                                            <div class="headline-icon"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row justify-content-center">
+                                    <?php
+                                    $link = 'role="button" data-bs-toggle="modal" data-bs-target="#modal_unauthorized" data-redirect="contratar-cuidador.php?cat=professional" style="cursor: pointer;"';
+                                    foreach ($res1x as $rowx) {
+                                        if (isset($_SESSION['user'])) {
+                                            $link = 'href="' . BASE_URL . 'contratar-cuidador.php?cat=professional&prof=' . str_replace(' ', '+', $rowx['name'] ?? '') . '"';
+                                            $link = 'href="' . BASE_URL . 'contratar-cuidador.php?cat=professional&prof=' . str_replace(' ', '+', $rowx['name'] ?? '') . '"';
+                                        }
+                                        ?>
+                                        <div class="col-4 col-md-2">
+                                            <a role="button"
+                                               onclick="mostrarConteudoModalOstomia('<?= $rowx['id'] ?>')">
+                                                <div class="service-item">
+                                                    <div class="icon"><img
+                                                                src="<?= BASE_URL . 'assets/uploads/' . $rowx['photo'] ?>"
+                                                                alt="<?= $rowx['name'] ?>"></div>
+                                                    <div class="title">
+                                                        <h2><strong><?= $rowx['name'] ?></strong></h2>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <?php
+                                    }
+                                    ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+
+                        <!--<div class="tab-pane<?php /*= $category == 'Product' ? ' show active' : '' */ ?>" id="pills-products"
+                             role="tabpanel" aria-labelledby="pills-products-tab"
+                             tabindex="0">
+                            <?php /*if ($what_we_do_title_2 != ''): */ ?>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="headline">
+                                            <h2><?php /*= $what_we_do_title_2 */ ?></h2>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="row justify-content-center">
-                                    <?php foreach ($res1b as $row): ?>
+                                    <?php /*foreach ($res1b as $row): */ ?>
                                         <div class="col-4 col-md-2">
                                             <a role="button"
-                                               class="family_link<?= ($row['family_name'] === $famProduct ? ' active' : '') ?>"
-                                               data-family="<?= str_replace(' ', '+', $row['family_name'] ?? '') ?>">
+                                               class="family_link<?php /*= ($row['family_name'] === $famProduct ? ' active' : '') */ ?>"
+                                               data-family="<?php /*= str_replace(' ', '+', $row['family_name'] ?? '') */ ?>">
                                                 <div class="service-item">
                                                     <div class="icon"><img
-                                                                src="<?= BASE_URL . 'assets/uploads/' . $row['photo'] ?>"
-                                                                alt="<?= $row['name'] ?>"></div>
+                                                                src="<?php /*= BASE_URL . 'assets/uploads/' . $row['photo'] */ ?>"
+                                                                alt="<?php /*= $row['name'] */ ?>"></div>
                                                     <div class="title text-center">
                                                         <h2>
-                                                            <strong><?= $row['name'] ?></strong>
+                                                            <strong><?php /*= $row['name'] */ ?></strong>
                                                         </h2>
-                                                        <?php if ($row['family_name'] === $famProduct): ?>
+                                                        <?php /*if ($row['family_name'] === $famProduct): */ ?>
                                                             <span class="badge rounded-circle text-bg-success p-1">
                                                             <i class="fa fa-check"></i>
                                                         </span>
-                                                        <?php endif; ?>
+                                                        <?php /*endif; */ ?>
                                                     </div>
                                                 </div>
                                             </a>
                                         </div>
-                                    <?php endforeach; ?>
+                                    <?php /*endforeach; */ ?>
                                 </div>
                                 <div class="row">
                                     <div class="col">
                                         <ul class="nav nav-pills justify-content-center mt-2 fw-bold">
                                             <?php
-                                            $rows1 = [];
-                                            foreach ($letter_indexes as $k => $letter):
-                                                $rows1[$k] = array_filter($res2, function ($item) use ($letter) {
-                                                    $str = mb_strtoupper(mb_substr($item['default_name'], 0, 1));
-                                                    if (in_array($str, ['Á', 'À', 'Ã', 'Â', 'Ä'])) {
-                                                        $str = 'A';
-                                                    } elseif (in_array($str, ['É', 'È', 'Ê', 'Ë'])) {
-                                                        $str = 'E';
-                                                    } elseif (in_array($str, ['Í', 'Ì', 'Î', 'Ï'])) {
-                                                        $str = 'I';
-                                                    } elseif (in_array($str, ['Ó', 'Ò', 'Õ', 'Ô', 'Ö'])) {
-                                                        $str = 'O';
-                                                    } elseif (in_array($str, ['Ú', 'Ù', 'Û', 'Ü'])) {
-                                                        $str = 'U';
-                                                    }
-                                                    return $str === mb_strtoupper($letter);
-                                                });
-                                                if (!$rows1[$k]) {
-                                                    if ($letter == $activeLetterProduct) {
-                                                        $activeLetterProduct = null;
-                                                    }
-                                                    continue;
-                                                }
-                                                if (is_null($activeLetterProduct)) {
-                                                    $activeLetterProduct = $letter;
-                                                }
-                                                ?>
+                        /*                                            $rows1 = [];
+                                                                    foreach ($letter_indexes as $k => $letter):
+                                                                        $rows1[$k] = array_filter($res2, function ($item) use ($letter) {
+                                                                            $str = mb_strtoupper(mb_substr($item['default_name'], 0, 1));
+                                                                            if (in_array($str, ['Á', 'À', 'Ã', 'Â', 'Ä'])) {
+                                                                                $str = 'A';
+                                                                            } elseif (in_array($str, ['É', 'È', 'Ê', 'Ë'])) {
+                                                                                $str = 'E';
+                                                                            } elseif (in_array($str, ['Í', 'Ì', 'Î', 'Ï'])) {
+                                                                                $str = 'I';
+                                                                            } elseif (in_array($str, ['Ó', 'Ò', 'Õ', 'Ô', 'Ö'])) {
+                                                                                $str = 'O';
+                                                                            } elseif (in_array($str, ['Ú', 'Ù', 'Û', 'Ü'])) {
+                                                                                $str = 'U';
+                                                                            }
+                                                                            return $str === mb_strtoupper($letter);
+                                                                        });
+                                                                        if (!$rows1[$k]) {
+                                                                            if ($letter == $activeLetterProduct) {
+                                                                                $activeLetterProduct = null;
+                                                                            }
+                                                                            continue;
+                                                                        }
+                                                                        if (is_null($activeLetterProduct)) {
+                                                                            $activeLetterProduct = $letter;
+                                                                        }
+                                                                        */ ?>
                                                 <li class="nav-item">
-                                                    <a class="nav_product nav-link<?= ($letter == $activeLetterProduct ? ' active' : '') ?> text_strong"
-                                                       id="nav_product_<?= $k ?>_tab" data-bs-toggle="pill"
-                                                       data-bs-target="#pills_product_<?= $k ?>" type="button"
+                                                    <a class="nav_product nav-link<?php /*= ($letter == $activeLetterProduct ? ' active' : '') */ ?> text_strong"
+                                                       id="nav_product_<?php /*= $k */ ?>_tab" data-bs-toggle="pill"
+                                                       data-bs-target="#pills_product_<?php /*= $k */ ?>" type="button"
                                                        role="tab"
-                                                       aria-controls="pills_product_<?= $k ?>"
-                                                       aria-selected="true"><?= $letter ?></a>
+                                                       aria-controls="pills_product_<?php /*= $k */ ?>"
+                                                       aria-selected="true"><?php /*= $letter */ ?></a>
                                                 </li>
-                                            <?php endforeach; ?>
+                                            <?php /*endforeach; */ ?>
                                         </ul>
 
 
                                         <div class="tab-content mt-2 fw-bold">
                                             <?php
-                                            $link = 'role="button" data-bs-toggle="modal" data-bs-target="#modal_unauthorized" data-redirect="contratar-cuidador.php?cat=product" style="cursor: pointer;"';
-                                            foreach ($letter_indexes as $k => $letter): ?>
-                                                <div id="pills_product_<?= $k ?>"
-                                                     class="tab-pane<?= $letter == $activeLetterProduct ? ' show active' : '' ?>"
-                                                     role="tabpanel" aria-labelledby="pills_product_<?= $k ?>_tab">
+                        /*                                            $link = 'role="button" data-bs-toggle="modal" data-bs-target="#modal_unauthorized" data-redirect="contratar-cuidador.php?cat=product" style="cursor: pointer;"';
+                                                                    foreach ($letter_indexes as $k => $letter): */ ?>
+                                                <div id="pills_product_<?php /*= $k */ ?>"
+                                                     class="tab-pane<?php /*= $letter == $activeLetterProduct ? ' show active' : '' */ ?>"
+                                                     role="tabpanel" aria-labelledby="pills_product_<?php /*= $k */ ?>_tab">
                                                     <div class="row">
                                                         <div class="col col-md-8 offset-md-2">
                                                             <div class="card border-secondary text-center"
@@ -1535,29 +1608,29 @@ $advertisers = $q->fetchAll();
                                                                 <ul class="list-group list-group-flush"
                                                                     style="max-height: 382px; overflow-y: scroll;">
                                                                     <li class="list-group-item text-muted"
-                                                                        style="display: <?= $rows1[$k] ? 'none' : 'block' ?>; padding: .25rem 1.25rem; font-size: 1.2rem;">
+                                                                        style="display: <?php /*= $rows1[$k] ? 'none' : 'block' */ ?>; padding: .25rem 1.25rem; font-size: 1.2rem;">
                                                                         Nenhum produto encontrado
                                                                     </li>
-                                                                    <?php if ($rows1[$k]): ?>
-                                                                        <?php foreach ($rows1[$k] as $row1):
+                                                                    <?php /*if ($rows1[$k]): */ ?>
+                                                                        <?php /*foreach ($rows1[$k] as $row1):
                                                                             if (isset($_SESSION['user'])) {
                                                                                 $link = 'href="' . BASE_URL . 'contratar-cuidador.php?cat=product&prod=' . str_replace(' ', '+', $row1['default_name'] ?? '') . '"';
                                                                             }
-                                                                            ?>
+                                                                            */ ?>
                                                                             <li class="list-group-item"
                                                                                 style="padding: .25rem 1.25rem;"
-                                                                                data-family="<?= str_replace(' ', '+', $row1['family_name'] ?? '') ?>">
-                                                                                <a class="text-primary" <?= $link ?>><?= $row1['default_name']; ?></a>
+                                                                                data-family="<?php /*= str_replace(' ', '+', $row1['family_name'] ?? '') */ ?>">
+                                                                                <a class="text-primary" <?php /*= $link */ ?>><?php /*= $row1['default_name']; */ ?></a>
                                                                             </li>
-                                                                        <?php endforeach; ?>
-                                                                    <?php endif; ?>
+                                                                        <?php /*endforeach; */ ?>
+                                                                    <?php /*endif; */ ?>
                                                                 </ul>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            <?php endforeach; ?>
-                                            <?php if (!array_filter($rows1)): ?>
+                                            <?php /*endforeach; */ ?>
+                                            <?php /*if (!array_filter($rows1)): */ ?>
                                                 <div class="row">
                                                     <div class="col col-md-8 offset-md-2">
                                                         <div class="card border-secondary text-center"
@@ -1572,19 +1645,19 @@ $advertisers = $q->fetchAll();
                                                         </div>
                                                     </div>
                                                 </div>
-                                            <?php endif; ?>
+                                            <?php /*endif; */ ?>
                                         </div>
                                     </div>
                                 </div>
-                            <?php endif; ?>
-                        </div>
+                            <?php /*endif; */ ?>
+                        </div>-->
                         <div class="tab-pane<?= $category == 'Service' ? ' show active' : '' ?>" id="pills-services"
                              role="tabpanel" aria-labelledby="pills-services-tab"
                              tabindex="0">
                             <?php if ($what_we_do_title_3 != ''): ?>
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <div class="headline">
+                                        <div class="headline headline-primary">
                                             <h2><?= $what_we_do_title_3 ?></h2>
                                             <div class="headline-icon"></div>
                                         </div>
@@ -1728,7 +1801,7 @@ $advertisers = $q->fetchAll();
                             <?php if ($what_we_do_title != ''): ?>
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <div class="headline">
+                                        <div class="headline headline-primary">
                                             <h2><?= $what_we_do_title ?></h2>
                                             <div class="headline-icon"></div>
                                         </div>
@@ -1765,6 +1838,19 @@ $advertisers = $q->fetchAll();
             </div>
         <?php endif; ?>
 
+    </div>
+</div>
+
+
+<div class="container" id="whatsapp_logo">
+    <div class="row justify-content-center">
+        <div class="col-auto align-self-center">
+            <a class="btn btn_whatsapp_index mt-1"
+               title="Se deseja que o fornecedor te contate, acione este botão."
+               data-bs-toggle="tooltip" data-placement="bottom"
+               href="https://wa.me/5545991088423?text=Ol%C3%A1,%20eu%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20do%20Trata%20Feridas">
+            </a>
+        </div>
     </div>
 </div>
 
@@ -1826,7 +1912,7 @@ $advertisers = $q->fetchAll();
             <?php if ($job_by_category_title != ''): ?>
                 <div class="row">
                     <div class="col">
-                        <div class="headline">
+                        <div class="headline headline-primary">
                             <h2><?= $job_by_category_title ?></h2>
                             <div class="headline-icon"></div>
                         </div>
@@ -1863,8 +1949,8 @@ $advertisers = $q->fetchAll();
                         <div class="item">
                             <div class="icon"><i class="<?= $row['category_icon'] ?>"></i></div>
                             <h3><?= $row['category_name'] ?></h3>
-                            <div class="full"><a
-                                        href="<?= BASE_URL ?>contratar-cuidador.php?kw=<?= $row['category_name'] ?>&lc=&ct=&cp="></a>
+                            <div class="full">
+                                <a href="<?= BASE_URL ?>contratar-cuidador.php?kw=<?= $row['category_name'] ?>&lc=&ct=&cp="></a>
                             </div>
                         </div>
                     </div>
@@ -1906,7 +1992,7 @@ $advertisers = $q->fetchAll();
             <div class="row">
 
                 <?php if ($testimonial_title != ''): ?>
-                    <div class="headline headline-white">
+                    <div class="headline headline-primary">
                         <h2><?= $testimonial_title ?></h2>
                         <div class="headline-icon"></div>
                     </div>
@@ -1948,7 +2034,7 @@ $advertisers = $q->fetchAll();
             <hr class="m-1" style="border: 1px solid <?= '#' . ($color_front_end ?? 000) ?>;">
             <div class="row">
                 <div class="col">
-                    <div class="headline">
+                    <div class="headline headline-primary">
                         <h2><?= $latest_news_title ?></h2>
                         <div class="headline-icon"></div>
                     </div>
@@ -2000,7 +2086,7 @@ $advertisers = $q->fetchAll();
                                 <li>Data: <?= str_replace('-', '/', $row['news_date'] ?? ''); ?></li>
                             </ul>
                             <div class="latest-pra">
-                                <?= substr($row['news_content'], 0, 120) . ' ...'; ?>
+                                <?= mb_substr($row['news_content'], 0, 120) . ' ...'; ?>
                                 <a href="<?= BASE_URL . 'news-single.php?id=' . $row['news_id']; ?>">Leia
                                     mais</a>
                             </div>
@@ -2021,7 +2107,7 @@ $advertisers = $q->fetchAll();
             <hr class="m-1" style="border: 1px solid <?= '#' . ($color_front_end ?? 000) ?>;">
             <div class="row">
                 <div class="col">
-                    <div class="headline">
+                    <div class="headline headline-primary">
                         <h2><?= $partner_title; ?></h2>
                         <div class="headline-icon"></div>
                     </div>
@@ -2155,6 +2241,20 @@ $advertisers = $q->fetchAll();
     </div>
 </div>
 
+
+<div id="modal_ostomia" class="modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="background-color: #fff;">
+            <div class="modal-body text-center pb-0">
+                <img src="" alt="Ostomia">
+            </div>
+            <div class="modal-footer pt-1">
+                <button type="button" class="btn" data-bs-dismiss="modal">Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <?php
 require_once('scripts_js.php');
@@ -2553,6 +2653,21 @@ require_once('scripts_js.php');
         } else {
             $('#modal_unauthorized').modal('show');
         }
+    }
+
+
+    function mostrarConteudoModalOstomia(id) {
+        $.ajax({
+            url: '<?= BASE_URL . 'User.php/getServiceModalImageContent'; ?>',
+            data: {id: id},
+            type: 'GET',
+            success: function ({url}) {
+                setTimeout(function () {
+                    $('#modal_ostomia img').prop('src', url);
+                }, 1)
+                $('#modal_ostomia').modal('show');
+            }
+        });
     }
 </script>
 

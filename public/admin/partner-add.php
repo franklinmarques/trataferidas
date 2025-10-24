@@ -65,7 +65,7 @@ if (isset($_POST['form1'])) {
         move_uploaded_file($path_tmp, '../assets/uploads/' . $final_name);
 
 
-        $statement = $pdo->prepare("INSERT INTO tbl_partner (name,url,type,state_id,city_id,photo,is_standard,is_active) VALUES (?,?,?,?,?,?,?)");
+        $statement = $pdo->prepare("INSERT INTO tbl_partner (name,url,type,state_id,city_id,photo,is_standard,is_active) VALUES (?,?,?,?,?,?,?,?)");
         $statement->execute([$_POST['name'], $_POST['url'], $type, $stateId, $cityId, $final_name, $isStandard, $_POST['is_active'] ?? 0]);
 
         $success_message = 'Parceiro adicionado com sucesso!';

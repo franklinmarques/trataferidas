@@ -25,10 +25,15 @@ $statement = $pdo->prepare("SELECT * FROM tbl_service WHERE id=?");
 $statement->execute([$_REQUEST['id']]);
 $row = $statement->fetch(PDO::FETCH_ASSOC);
 $photo = $row['photo'];
+$modalImageContent = $row['modal_image_content'];
 
 // Unlink the photo
 if (is_file('../assets/uploads/' . $photo)) {
     unlink('../assets/uploads/' . $photo);
+}
+// Unlink the modal image content
+if (is_file('../assets/uploads/' . $modalImageContent)) {
+    unlink('../assets/uploads/' . $modalImageContent);
 }
 
 // Delete from tbl_service

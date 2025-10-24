@@ -84,6 +84,9 @@ switch ($function) {
     case 'getLocalization':
         echo getLocalization($pdo);
         break;
+    case 'getServiceModalImageContent':
+        echo getServiceModalImageContent($pdo);
+        break;
     case 'logout':
         logout($pdo);
         break;
@@ -1376,6 +1379,17 @@ function getLocalization($pdo): false|string
         'allCities' => $allCities
     ];
     return json_encode($result);
+}
+
+//==========================================================================
+
+function getServiceModalImageContent(mixed $pdo): false|string
+{
+    $statement = $pdo->prepare("SELECT modal_image_content FROM tbl_service WHERE id = ?");
+    $statement->execute([$_GET['id']]);
+    $service = $statement->fetch(PDO::FETCH_ASSOC);
+    $modalImageContent = $service['modal_image_content'] ?? 'no-photo.jpg';
+    return json_encode(['url' => BASE_URL . 'assets/uploads/' . $modalImageContent]);
 }
 
 //==========================================================================

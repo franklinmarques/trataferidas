@@ -31,7 +31,7 @@ if (is_file("../images/{$settings['login_cuidador_bg']}")) {
          style="padding-top: 12rem !important;">
         <div class="card text-center rounded m-auto" style="width: 20rem;">
             <div class="card-header p-2">
-                <h4 class="color-theme">Agenda do cuidador</h4>
+                <h4 class="color-theme">Agenda do profissional</h4>
             </div>
             <div class="card-body">
                 <h5 class="card-title">Entrar no portal</h5>

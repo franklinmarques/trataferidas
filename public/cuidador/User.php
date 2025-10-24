@@ -7,7 +7,7 @@
 use App\Services\Container;
 
 ob_start();
-include('../bootstrap.php');
+include('../../bootstrap.php');
 //include('admin/inc/config.php');
 //include('admin/inc/CSRF_Protect.php');
 //CSRF_Protect::setSession();
@@ -40,6 +40,9 @@ switch ($function) {
         break;
     case 'searchCitiesByName':
         echo searchCitiesByName($pdo);
+        break;
+    case 'searchUsersByName':
+        echo searchUsersByName($pdo);
         break;
     case 'checkOffer':
         echo checkOffer($pdo);
@@ -591,6 +594,42 @@ function searchCitiesByName($pdo): false|string
     }
 
     return json_encode(['cities' => $cities]);
+}
+
+//==========================================================================
+function searchUsersByName($pdo): false|string
+{
+    $uf = $_GET['uf'] ?? '';
+    $city = $_GET['city'] ?? '';
+    $user = $_GET['user'] ?? '';
+
+    $statement = $pdo->prepare('SELECT a.city_name FROM tbl_cities a 
+                                      INNER JOIN tbl_states b ON b.state_id = a.state_id
+                                      LEFT JOIN tbl_states c ON c.state_id = b.state_id AND b.state_capital_id = a.city_id
+                                      WHERE b.state_code=?
+                                      ORDER BY c.state_id DESC, a.city_name');
+    $statement->execute([$uf]);
+    $result = $statement->fetchAll(PDO::FETCH_ASSOC);
+    $cities = '<option value=""' . (strlen($city) == 0 ? ' selected' : '') . '>Todas</option>';
+    foreach ($result as $row) {
+        $cities .= '<option value="' . $row['city_name'] . '"' . ($city === $row['city_name'] ? ' selected' : '') . '>' . $row['city_name'] . '</option>';
+    }
+
+    $statement = $pdo->prepare("SELECT a.id, a.name
+                                FROM tbl_user a
+                                INNER JOIN tbl_states b ON b.state_id = a.state_id
+                                INNER JOIN tbl_cities c ON c.city_id = a.city_id
+                                WHERE b.state_code=? AND c.city_name=?
+                                ORDER BY a.name");
+    $statement->execute([$uf, $city]);
+    $result = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+    $users = '<option value=""' . (strlen($user) == 0 ? ' selected' : '') . '>Todos</option>';
+    foreach ($result as $row) {
+        $users .= '<option value="' . $row['name'] . '"' . ($user === $row['name'] ? ' selected' : '') . '>' . $row['name'] . '</option>';
+    }
+
+    return json_encode(['cities' => $cities, 'users' => $users]);
 }
 
 //==========================================================================

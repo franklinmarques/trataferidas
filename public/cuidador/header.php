@@ -18,10 +18,10 @@ $csrf::setSession();
 //$csrf = new CSRF_Protect();
 
 $guestRoutes = [
-    '/cuidador/login',
-    '/cuidador/login.php',
-    '/cuidador/esqueci-minha-senha',
-    '/cuidador/esqueci-minha-senha.php',
+        '/cuidador/login',
+        '/cuidador/login.php',
+        '/cuidador/esqueci-minha-senha',
+        '/cuidador/esqueci-minha-senha.php',
 ];
 
 if (!isset($_SESSION['user']) and !in_array($_SERVER['REQUEST_URI'], $guestRoutes)) {
@@ -39,6 +39,8 @@ $logo = $row['logo'] ?? '';
 $favicon = $row['favicon'] ?? '';
 $color_front_end = $row['color_front_end'] ?? '';
 $color_back_end = $row['color_back_end'] ?? '';
+$color_text = $settings['color_text'] ?? null;
+$color_button = $settings['color_button'] ?? null;
 $meta_description = $row['meta_description_search_result_page'] ?? '';
 $meta_keyword = $row['meta_keyword_search_result_page'] ?? '';
 $meta_title = 'APP Cuidador - TrataFeridas';
@@ -74,6 +76,26 @@ if (is_file("../images/{$row['login_cuidador_bg']}")) {
     <link rel="stylesheet" href="<?= BASE_URL ?>css/summernote.css">
     <style>
 
+        .text-primary {
+            color: <?= '#' . $color_text ?> !important;
+        }
+
+        .btn-primary {
+            background-color: <?= '#' . $color_text ?> !important;
+            border-color: <?= '#' . $color_text ?> !important;
+        }
+
+        .btn-outline-primary {
+            --bs-btn-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-border-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-hover-bg: <?= '#' . $color_text ?> !important;
+            --bs-btn-hover-border-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-active-bg: <?= '#' . $color_text ?> !important;
+            --bs-btn-active-border-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-disabled-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-disabled-border-color: <?= '#' . $color_text ?> !important;
+        }
+
         .top-header {
             background: <?= '#' . $color_front_end ?> !important;
             position: relative;
@@ -103,26 +125,20 @@ if (is_file("../images/{$row['login_cuidador_bg']}")) {
     <div class="container">
         <div class="row align-items-center pt-1">
             <?php if (isset($_SESSION['user'])): ?>
-                <div class="col-auto">
+                <div class="col">
                     <div class="top-header-left">
                         <div class="btn btn-link logo" style="box-shadow: none;">
                             <a href="<?= BASE_URL ?>cuidador">
                                 <img src="<?= BASE_URL . 'assets/uploads/' . $logo ?>" alt="">
                             </a>
                         </div>
-                        <span class="text-light">|</span>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="top-header-left">
-                        <a href="<?= APP_CUIDADOR_URL ?>plantoes" class="mx-1" style="color: #fff;"><u>Plantões</u></a>&emsp;
-<!--                        <a href="--><?php //= APP_CUIDADOR_URL ?><!--vagas" style="color: #fff;"><u>Vagas</u></a>&emsp;-->
-                        <a href="<?= APP_CUIDADOR_URL ?>cursos" class="mx-1" style="color: #fff;"><u>Cursos</u></a>
                     </div>
                 </div>
                 <div class="col-auto">
                     <div class="top-header-right">
-                        <a href="<?= APP_CUIDADOR_URL ?>logout" class="mx-1" style="color: #fff;"><u>Sair</u></a>
+                        <a href="<?= APP_CUIDADOR_URL ?>logout" class="mx-1" style="color: #fff;">
+                            <h6><u>Sair</u></h6>
+                        </a>
                     </div>
                 </div>
             <?php else: ?>

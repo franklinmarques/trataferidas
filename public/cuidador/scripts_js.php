@@ -20,6 +20,7 @@
         });
     });
 
+    $('.date').inputmask({mask: '99/99/9999', greedy: false});
     $('.rg').inputmask({mask: '999999999', greedy: false});
     $('.cnpj').inputmask({mask: '99.999.999/9999-99', greedy: false});
     $('.zip_code').inputmask({mask: '99999999', clearIncomplete: false});
@@ -27,6 +28,23 @@
 
     $('.tagsinput').tagsinput({
         trimValue: true
+    });
+
+    $(".flatpickr.date").flatpickr({
+        altFormat: 'd/m/Y',
+        dateFormat: 'd/m/Y',
+        // dateFormat: 'Y-m-d',
+        altInput: true,
+        static: true,
+        // defaultDate: 'today'
+    });
+
+    $(".flatpickr.short_time").flatpickr({
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true,
+        // defaultDate: 'today'
     });
 
 
@@ -70,6 +88,9 @@
             if (input.length === 0) {
                 return;
             }
+            if (input.is(':file')) {
+                return;
+            }
             if (input.is(':radio')) {
                 $(form).find('[name="' + key + '"][value="' + value + '"]').prop('checked', true);
             } else if (input.is(':checkbox')) {
@@ -83,6 +104,53 @@
                 input.val(value === null ? '' : value.toString());
             }
         });
+    }
+
+
+    // const recognition = createRecognition();
+    let listening = false;
+
+    function toggleSpeech(elem, target) {
+        const recognition = createRecognition(elem, document.getElementById(target));
+        if (!recognition) return;
+        listening ? recognition.stop() : recognition.start();
+    }
+
+
+    function createRecognition(elem, target) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = SpeechRecognition !== undefined ? new SpeechRecognition() : null;
+        if (!recognition) {
+            alert('Speech Recognition not found!');
+            return null;
+        }
+        recognition.lang = 'pt-BR';
+        recognition.continuous = true;
+        recognition.onstart = () => {
+            listening = true;
+            console.log('Speech Recognition started');
+            elem.innerHTML = '<i class="fa fa-microphone-slash"></i></span>';
+        };
+        recognition.onend = () => {
+            listening = false;
+            console.log('Speech Recognition finished');
+            elem.innerHTML = '<i class="fa fa-microphone"></i></span>';
+        };
+        recognition.onerror = e => {
+            recognition.abort();
+            listening = false;
+            console.log('Speech Recognition error', e);
+        };
+        recognition.onresult = e => {
+            let text = e.results.length > 1 ? [] : [target.value];
+            for (const value of Object.values(e.results)) {
+                const word = value[0].transcript + '.';
+                text.push(word.charAt(0).toUpperCase() + word.slice(1));
+            }
+            target.value = text.join(' ');
+            console.log('Speech Recognition set results', e);
+        };
+        return recognition;
     }
 
 </script>

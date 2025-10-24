@@ -44,6 +44,19 @@ if (isset($_POST['form1'])) {
         $error_message .= 'Você deve selecionar uma foto<br>';
     }
 
+    $path2 = $_FILES['modal_image_content']['name'];
+    $path_tmp2 = $_FILES['modal_image_content']['tmp_name'];
+    $ai_id2 = $ext2 = '';
+
+    if ($path2 != '') {
+        $ext2 = pathinfo($path2, PATHINFO_EXTENSION);
+        $file_name2 = basename($path2, '.' . $ext2);
+        if ($ext2 != 'jpg' && $ext2 != 'png' && $ext2 != 'jpeg' && $ext2 != 'gif' && $ext2 != 'JPG' && $ext2 != 'PNG' && $ext2 != 'JPEG' && $ext2 != 'GIF') {
+            $valid = 0;
+            $error_message .= 'Você deve fazer upload de um arquivo jpg, jpeg, gif ou png<br>';
+        }
+    }
+
     if ($valid == 1) {
 
         // getting auto increment id
@@ -58,9 +71,12 @@ if (isset($_POST['form1'])) {
         $final_name = 'service-' . $ai_id . '.' . $ext;
         move_uploaded_file($path_tmp, '../assets/uploads/' . $final_name);
 
+        $final_name2 = 'service-modal-' . $ai_id2 . '.' . $ext2;
+        move_uploaded_file($path_tmp2, '../assets/uploads/' . $final_name2);
 
-        $statement = $pdo->prepare("INSERT INTO tbl_service (name,category,family_id,status,short_des,des,photo) VALUES (?,?,?,?,?,?,?)");
-        $statement->execute([$_POST['name'], $_POST['category'], $_POST['family_id'] ?: null, $_POST['status'], $_POST['short_des'], $_POST['des'], $final_name]);
+
+        $statement = $pdo->prepare("INSERT INTO tbl_service (name,category,family_id,status,short_des,des,photo,modal_image_content) VALUES (?,?,?,?,?,?,?,?)");
+        $statement->execute([$_POST['name'], $_POST['category'], $_POST['family_id'] ?: null, $_POST['status'], $_POST['short_des'], $_POST['des'], $final_name, $final_name2]);
 
         $success_message = 'Profissional adicionado com sucesso!';
 
@@ -178,6 +194,13 @@ $services = $statement->fetchAll(PDO::FETCH_ASSOC);
                                         <span>*</span></strong></label>
                                 <div class="col-sm-9" style="padding-top: 5px;">
                                     <input type="file" name="photo">(Somente jpg, jpeg, gif e png são permitidos)
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label for="" class="col-sm-2 control-label text-end"><strong>Modal</strong></label>
+                                <div class="col-sm-9" style="padding-top: 5px;">
+                                    <input type="file" name="modal_image_content">(Somente jpg, jpeg, gif e png são
+                                    permitidos)
                                 </div>
                             </div>
                             <div class="form-group row">

@@ -1765,10 +1765,10 @@ ul.main-menu li:hover ul li {
     font-weight: normal;
 }
 
-.form-group input {
+/*.form-group input {
     height: 40px;
     transition: all 0.3s;
-}
+}*/
 
 .form-group input:focus,
 .form-group textarea:focus {

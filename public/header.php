@@ -29,6 +29,8 @@ $favicon = $settings['favicon'] ?? null;
 $contact_email = $settings['contact_email'] ?? null;
 $contact_phone = $settings['contact_phone'] ?? null;
 $color_front_end = $settings['color_front_end'] ?? null;
+$color_text = $settings['color_text'] ?? null;
+$color_button = $settings['color_button'] ?? null;
 $color_back_end = $settings['color_back_end'] ?? null;
 $top_bar_phone = $settings['top_bar_phone'] ?? null;
 $top_bar_email = $settings['top_bar_email'] ?? null;
@@ -218,6 +220,26 @@ $deficiencies = array_column($rowDeficiencies, 'name', 'id');
 
     <style>
 
+        .text-primary {
+            color: <?= '#' . $color_text ?> !important;
+        }
+
+        .btn-primary {
+            background-color: <?= '#' . $color_text ?> !important;
+            border-color: <?= '#' . $color_text ?> !important;
+        }
+
+        .btn-outline-primary {
+            --bs-btn-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-border-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-hover-bg: <?= '#' . $color_text ?> !important;
+            --bs-btn-hover-border-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-active-bg: <?= '#' . $color_text ?> !important;
+            --bs-btn-active-border-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-disabled-color: <?= '#' . $color_text ?> !important;
+            --bs-btn-disabled-border-color: <?= '#' . $color_text ?> !important;
+        }
+
         label {
             color: <?= '#' . $color_front_end ?> !important;
             font-weight: bold;
@@ -403,7 +425,7 @@ $deficiencies = array_column($rowDeficiencies, 'name', 'id');
         }
 
         .logo img {
-            height: 50px !important;
+            height: 80px !important;
         }
 
         .btn_home {
@@ -424,7 +446,7 @@ $deficiencies = array_column($rowDeficiencies, 'name', 'id');
 
         @media only screen and (min-width: 768px) {
             .top-header a {
-                font-size: 16px;
+                font-size: 14px;
             }
         }
 
@@ -445,11 +467,11 @@ $deficiencies = array_column($rowDeficiencies, 'name', 'id');
             }
 
             .logo img {
-                height: 30px !important;
+                height: 48px !important;
             }
 
             .top-header a.nav-link {
-                font-size: 16px !important;
+                font-size: 12px !important;
                 font-weight: normal !important;
             }
         }
@@ -501,7 +523,34 @@ $deficiencies = array_column($rowDeficiencies, 'name', 'id');
         #form_register .form-check-input {
             border: var(--bs-border-width) solid #0d6efd;
         }
+
+        .btn_whatsapp {
+            background-image: url(images/SolicitarContato.png);
+            background-color: transparent;
+            background-size: contain;
+            background-repeat: no-repeat;
+            width: 117px;
+            height: 41px;
+            box-shadow: none;
+            border-radius: 0 !important;
+        }
     </style>
+
+    <!-- Google Tag Manager -->
+    <script>(function (w, d, s, l, i) {
+            w[l] = w[l] || [];
+            w[l].push({
+                'gtm.start':
+                    new Date().getTime(), event: 'gtm.js'
+            });
+            var f = d.getElementsByTagName(s)[0],
+                j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+            j.async = true;
+            j.src =
+                'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+            f.parentNode.insertBefore(j, f);
+        })(window, document, 'script', 'dataLayer', 'GTM-MQX3QC8P');</script>
+    <!-- End Google Tag Manager -->
 
 </head>
 
@@ -554,8 +603,8 @@ $serviceFamilies = array_column($result, 'name');
     <div class="container">
 
 
-        <nav class="navbar navbar-expand-lg">
-            <div class="container-fluid px-0">
+        <nav class="navbar navbar-expand-lg p-0">
+            <div class="container-fluid">
                 <div class="d-inline-flex align-items-center">
                     <div class="btn btn-link logo" style="box-shadow: none;">
                         <a href="<?= BASE_URL ?>">
@@ -566,13 +615,20 @@ $serviceFamilies = array_column($result, 'name');
                     <?php if (isset($_SESSION['user'])): ?>
 
                     <?php endif; ?>
-                    <a class="btn btn-outline-light btn-sm ms-1 rounded-circle text-center btn_home"
+                    <a class="btn btn-outline-light d-none btn-sm ms-1 rounded-circle text-center btn_home"
                        href="<?= BASE_URL ?>"><i class="fa fa-home text-light"></i></a>
-                    <a class="btn btn-outline-light btn-sm ms-1 rounded-circle text-center btn_home"
+                    <a class="btn btn-outline-light d-none btn-sm ms-1 rounded-circle text-center btn_home"
                        href="<?= BASE_URL ?>contact"><i class="fa fa-envelope text-light"></i></a>
+                    <a class="nav-link text-white ms-3 d-none" role="button" data-bs-toggle="modal"
+                       data-bs-target="#modal_about" data-redirect="privacy-policy?tab=1"><u>Sobre nós</u></a>
+                    <a class="btn btn_whatsapp ms-3"
+                       title="Se deseja que o fornecedor te contate, acione este botão."
+                       data-bs-toggle="tooltip" data-placement="bottom"
+                       href="https://wa.me/5545991088423?text=Ol%C3%A1,%20eu%20gostaria%20de%20saber%20mais%20sobre%20os%20servi%C3%A7os%20do%20Trata%20Feridas">
+                    </a>
                 </div>
 
-                <?php if ($_SERVER['SCRIPT_NAME'] !== '/index.php'): ?>
+                <?php if (!in_array($_SERVER['SCRIPT_NAME'], ['/index.php', '/contact.php'], true)): ?>
                     <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
                             data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup"
                             aria-expanded="false"
@@ -595,7 +651,7 @@ $serviceFamilies = array_column($result, 'name');
                         </div>
                         <div class="navbar-nav">
                             <?php if (isset($_SESSION['user'])): ?>
-                                <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'privacy-policy?tab=1' */ ?>"><u>Central de
+                                <!--<a class="nav-link text-white" href="<?php /*/*= BASE_URL . 'privacy-policy?tab=1' */ ?>"><u>Central de
                                     plantões</u></a>-->
                                 <!--<a class="nav-link text-white" href="<?php /*= BASE_URL . 'central-vagas?tab=1' */ ?>"><u>Portal de
                                     vagas</u></a>-->
@@ -1128,6 +1184,29 @@ $serviceFamilies = array_column($result, 'name');
                 <button id="btn_register" type="button" class="btn btn-success" onclick="register();" disabled>
                     Finalizar cadastro
                 </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal_about" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Sobre nós</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pb-0">
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore
+                    et dolore magna aliqua.</p>
+            </div>
+            <div class="modal-footer pt-1">
+                <div class="row justify-content-center">
+                    <div class="col-auto mt-2">
+                        <button type="button" class="btn btn-sm btn-default btn-block" data-bs-dismiss="modal">Fechar
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

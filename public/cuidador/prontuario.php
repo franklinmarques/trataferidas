@@ -12,33 +12,59 @@ $tab = $_GET['tab'] ?? '1';
 
 $weekdaySearch = $_GET['semana'] ?? '';
 
+if ($isAdmin = ($_SESSION['user']['role'] ?? null) === 'Admin') {
+    $userId = $_REQUEST['cuidador_id'] ?? ($_SESSION['user']['id'] ?? '');
+} else {
+    $userId = ($_SESSION['user']['id'] ?? '');
+}
+$intervention = $_REQUEST['intervencao'] ?? null;
+
+
 $menuLabels = [
-    '1' => 'Dados do acompanhado',
-    '2' => 'Telefones úteis',
-    '3' => 'Problemas de saúde',
-    '4' => 'Estado físico',
-    '5' => 'Estado mental',
-    '6' => 'Medicamentos',
-    '7' => 'Alimentação',
-    '8' => 'Dieta médica',
-    '9' => 'Cuidados especiais',
-    '10' => 'Plano de trabalho',
+        '1' => 'Dados do paciente',
+        '2' => 'Telefones úteis',
+        '3' => 'Antecedentes pessoais',
+        '4' => 'Estado físico',
+        '5' => 'Estado mental',
+        '6' => 'Medicamentos',
+        '7' => 'Alimentação',
+        '8' => 'Restrições nutricionais',
+        '9' => 'Cuidados especiais',
+        '10' => 'Alergias',
+//        '11' => 'Tratamento de feridas',
 ];
 
-$statement = $pdo->prepare('SELECT * FROM tbl_patients WHERE id = ?');
+$statement = $pdo->prepare('SELECT * FROM tbl_patient_interventions WHERE id = ?');
 $statement->execute([$_GET['id'] ?? null]);
+$intervention = $statement->fetch(PDO::FETCH_ASSOC);
+$interventionNumber = $intervention['intervention_number'] ?? '';
+$professionalId = $intervention['professional_id'] ?? '';
+
+$statement = $pdo->prepare('SELECT * FROM tbl_patients WHERE id = ?');
+$statement->execute([$intervention['patient_id'] ?? null]);
 $pacient = $statement->fetch(PDO::FETCH_ASSOC);
 $patientId = $pacient['id'] ?? '';
 $name = $pacient['name'] ?? '';
+$status = $pacient['status'] ?? '';
+$cpf = $pacient['cpf'] ?? '';
+$birthDate = strlen($pacient['birth_date'] ?? '') ? date('d/m/Y', strtotime($pacient['birth_date'])) : '';
 $age = $pacient['age'] ?? '';
 $genre = $pacient['genre'] ?? '';
 $street = $pacient['street'] ?? '';
 $number = $pacient['number'] ?? '';
+$complement = $pacient['complement'] ?? '';
 $neighborhood = $pacient['neighborhood'] ?? '';
 $cityId = $pacient['city_id'] ?? '';
 $stateId = $pacient['state_id'] ?? '';
 $zipCode = $pacient['zip_code'] ?? '';
 $phone = $pacient['phone'] ?? '';
+
+
+$statement = $pdo->prepare("SELECT id, name FROM tbl_user WHERE role = 'Professional' " .
+        ($isAdmin ? '' : ' AND id=' . ($_SESSION['user']['id'] ?? "''")) . " ORDER BY name ASC");
+$statement->execute();
+$result = $statement->fetchAll(PDO::FETCH_ASSOC);
+$professionals = array_column($result, 'name', 'id');
 
 
 $statement = $pdo->prepare('SELECT a.state_id, a.state_code
@@ -62,32 +88,34 @@ $cities = array_column($result, 'city_name', 'city_id');
 
 $result = [];
 $tables = [
-    'useful_phones',
-    'health_problems',
-    'physical_states',
-    'mental_states',
-    'medicines',
-    'foods',
-    'medical_diets',
-    'special_care',
-    'work_plans',
+        'useful_phones',
+        'health_problems',
+        'physical_states',
+        'mental_states',
+        'medicines',
+        'foods',
+        'medical_diets',
+        'special_care',
+        'work_plans',
+        'allergies',
+        'wound_treatments',
 ];
 foreach ($tables as $table) {
     $statement = $pdo->prepare("SELECT a.* FROM tbl_patient_$table a 
                                    INNER JOIN tbl_patients b ON b.id = a.patient_id 
                                    WHERE b.id = ? AND b.user_id = ?");
-    $statement->execute([$patientId, $_SESSION['user']['id']]);
+    $statement->execute([$patientId, $userId]);
     $result[$table] = $statement->fetchAll(PDO::FETCH_ASSOC);
 }
 
 $usefulPhones = [];
 foreach ($result['useful_phones'] as $row) {
     $usefulPhones[] = [
-        $row['contact_name'],
-        $row['type'],
-        $row['phone'],
-        $row['cellphone'],
-        '<button onclick="edit_useful_phones(' . $row['id'] . ', \'' . $row['contact_name'] . '\')" class="btn btn-primary btn-sm" title="Editar telefones úteis"><i class="fa fa-pencil"></i></button>
+            $row['contact_name'],
+            $row['type'],
+            $row['phone'],
+            $row['cellphone'],
+            '<button onclick="edit_useful_phones(' . $row['id'] . ', \'' . $row['contact_name'] . '\')" class="btn btn-primary btn-sm" title="Editar telefones úteis"><i class="fa fa-pencil"></i></button>
          <button onclick="delete_useful_phones(' . $row['id'] . ', \'' . $row['contact_name'] . '\')" class="btn btn-danger btn-sm" title="Excluir telefones úteis"><i class="fa fa-trash"></i></button>'
     ];
 }
@@ -95,8 +123,8 @@ foreach ($result['useful_phones'] as $row) {
 $healthProblems = [];
 foreach ($result['health_problems'] as $row) {
     $healthProblems[] = [
-        $row['description'],
-        '<button onclick="edit_health_problem(' . $row['id'] . ', \'' . $row['description'] . '\')" class="btn btn-primary btn-sm" title="Editar problema de saúde"><i class="fa fa-pencil"></i></button>
+            $row['description'],
+            '<button onclick="edit_health_problem(' . $row['id'] . ', \'' . $row['description'] . '\')" class="btn btn-primary btn-sm" title="Editar problema de saúde"><i class="fa fa-pencil"></i></button>
          <button onclick="delete_health_problem(' . $row['id'] . ', \'' . $row['description'] . '\')" class="btn btn-danger btn-sm" title="Excluir problema de saúde"><i class="fa fa-trash"></i></button>'
     ];
 }
@@ -105,8 +133,8 @@ foreach ($result['health_problems'] as $row) {
 $physycalStates = [];
 foreach ($result['physical_states'] as $row) {
     $physycalStates[] = [
-        $row['description'],
-        '<button onclick="edit_physical_state(' . $row['id'] . ', \'' . $row['description'] . '\')" class="btn btn-primary btn-sm" title="Editar estado físico"><i class="fa fa-pencil"></i></button>
+            $row['description'],
+            '<button onclick="edit_physical_state(' . $row['id'] . ', \'' . $row['description'] . '\')" class="btn btn-primary btn-sm" title="Editar estado físico"><i class="fa fa-pencil"></i></button>
          <button onclick="delete_physical_state(' . $row['id'] . ', \'' . $row['description'] . '\')" class="btn btn-danger btn-sm" title="Excluir estado físico"><i class="fa fa-trash"></i></button>'
     ];
 }
@@ -115,8 +143,8 @@ foreach ($result['physical_states'] as $row) {
 $mentalStates = [];
 foreach ($result['mental_states'] as $row) {
     $mentalStates[] = [
-        $row['description'],
-        '<button onclick="edit_mental_state(' . $row['id'] . ', \'' . $row['description'] . '\')" class="btn btn-primary btn-sm" title="Editar estado mental"><i class="fa fa-pencil"></i></button>
+            $row['description'],
+            '<button onclick="edit_mental_state(' . $row['id'] . ', \'' . $row['description'] . '\')" class="btn btn-primary btn-sm" title="Editar estado mental"><i class="fa fa-pencil"></i></button>
          <button onclick="delete_mental_state(' . $row['id'] . ', \'' . $row['description'] . '\')" class="btn btn-danger btn-sm" title="Excluir estado mental"><i class="fa fa-trash"></i></button>'
     ];
 }
@@ -125,11 +153,11 @@ foreach ($result['mental_states'] as $row) {
 $medicines = [];
 foreach ($result['medicines'] as $row) {
     $medicines[] = [
-        $row['name'],
-        $row['dosage'],
-        $row['time'],
-        $row['weekday'],
-        '<button onclick="edit_medicine(' . $row['id'] . ', \'' . $row['name'] . '\')" class="btn btn-primary btn-sm" title="Editar medicamento"><i class="fa fa-pencil"></i></button>
+            $row['name'],
+            $row['dosage'],
+            $row['time'],
+            $row['weekday'],
+            '<button onclick="edit_medicine(' . $row['id'] . ', \'' . $row['name'] . '\')" class="btn btn-primary btn-sm" title="Editar medicamento"><i class="fa fa-pencil"></i></button>
          <button onclick="delete_medicine(' . $row['id'] . ', \'' . $row['name'] . '\')" class="btn btn-danger btn-sm" title="Excluir medicamento"><i class="fa fa-trash"></i></button>'
     ];
 }
@@ -138,10 +166,10 @@ foreach ($result['medicines'] as $row) {
 $foods = [];
 foreach ($result['foods'] as $row) {
     $foods[] = [
-        $row['name'],
-        $row['permitted'],
-        $row['not_permitted'],
-        '<button onclick="edit_food(' . $row['id'] . ', \'' . $row['name'] . '\')" class="btn btn-primary btn-sm" title="Editar alimentação"><i class="fa fa-pencil"></i></button>
+            $row['name'],
+            $row['permitted'],
+            $row['not_permitted'],
+            '<button onclick="edit_food(' . $row['id'] . ', \'' . $row['name'] . '\')" class="btn btn-primary btn-sm" title="Editar alimentação"><i class="fa fa-pencil"></i></button>
          <button onclick="delete_food(' . $row['id'] . ', \'' . $row['name'] . '\')" class="btn btn-danger btn-sm" title="Excluir alimentação"><i class="fa fa-trash"></i></button>'
     ];
 }
@@ -150,10 +178,10 @@ foreach ($result['foods'] as $row) {
 $medicalDiets = [];
 foreach ($result['medical_diets'] as $row) {
     $medicalDiets[] = [
-        $row['name'],
-        $row['weekday'],
-        $row['specifications'],
-        '<button onclick="edit_medical_diet(' . $row['id'] . ', \'' . $row['name'] . '\')" class="btn btn-primary btn-sm" title="Editar dieta médica"><i class="fa fa-pencil"></i></button>
+            $row['name'],
+            $row['weekday'],
+            $row['specifications'],
+            '<button onclick="edit_medical_diet(' . $row['id'] . ', \'' . $row['name'] . '\')" class="btn btn-primary btn-sm" title="Editar dieta médica"><i class="fa fa-pencil"></i></button>
          <button onclick="delete_medical_diet(' . $row['id'] . ', \'' . $row['name'] . '\')" class="btn btn-danger btn-sm" title="Excluir dieta médica"><i class="fa fa-trash"></i></button>'
     ];
 }
@@ -162,10 +190,10 @@ foreach ($result['medical_diets'] as $row) {
 $specialCare = [];
 foreach ($result['special_care'] as $row) {
     $specialCare[] = [
-        $row['id'],
-        $row['description'],
-        $row['orientation'],
-        '<button onclick="edit_special_care(' . $row['id'] . ')" class="btn btn-primary btn-sm" title="Editar cuidado especial"><i class="fa fa-pencil"></i></button>
+            $row['id'],
+            $row['description'],
+            $row['orientation'],
+            '<button onclick="edit_special_care(' . $row['id'] . ')" class="btn btn-primary btn-sm" title="Editar cuidado especial"><i class="fa fa-pencil"></i></button>
          <button onclick="delete_special_care(' . $row['id'] . ')" class="btn btn-danger btn-sm" title="Excluir cuidado especial"><i class="fa fa-trash"></i></button>'
     ];
 }
@@ -173,56 +201,79 @@ foreach ($result['special_care'] as $row) {
 
 $workPlans = [];
 $abbrWeekdays = [
-    'Domingo' => 'Dom',
-    'Segunda-feira' => 'Seg',
-    'Terça-feira' => 'Ter',
-    'Quarta-feira' => 'Qua',
-    'Quinta-feira' => 'Qui',
-    'Sexta-feira' => 'Sex',
-    'Sábado' => 'Sáb',
+        'Domingo' => 'Dom',
+        'Segunda-feira' => 'Seg',
+        'Terça-feira' => 'Ter',
+        'Quarta-feira' => 'Qua',
+        'Quinta-feira' => 'Qui',
+        'Sexta-feira' => 'Sex',
+        'Sábado' => 'Sáb',
 ];
 foreach ($result['work_plans'] as $row) {
     if ($weekdaySearch && $weekdaySearch !== $row['weekday']) {
         continue;
     }
     $workPlans[] = [
-        $row['weekday'],
-        $row['time'],
-        $row['activities'],
-        $row['details'],
-        '<button onclick="edit_work_plan(' . $row['id'] . ', \'' . $row['weekday'] . '-' . $row['time'] . '\')" class="btn btn-primary btn-sm" title="Editar plano de trabalho"><i class="fa fa-pencil"></i></button>
+            $row['weekday'],
+            $row['time'],
+            $row['activities'],
+            $row['details'],
+            '<button onclick="edit_work_plan(' . $row['id'] . ', \'' . $row['weekday'] . '-' . $row['time'] . '\')" class="btn btn-primary btn-sm" title="Editar plano de trabalho"><i class="fa fa-pencil"></i></button>
          <button onclick="delete_work_plan(' . $row['id'] . ', \'' . $row['weekday'] . '-' . $row['time'] . '\')" class="btn btn-danger btn-sm" title="Excluir plano de trabalho"><i class="fa fa-trash"></i></button>'
     ];
 }
 
 $workPlanDefaultActivities = [
-    'Acordar',
-    'Almoço',
-    'Assistir TV',
-    'Banho de sol',
-    'Banho de sol',
-    'Café da manhã',
-    'Caminhada',
-    'Ceia da noite',
-    'Colocar para dormir',
-    'Dar banho',
-    'Dar remédios',
-    'Fazer exercício',
-    'Fisioterapia',
-    'Jantar',
-    'Lanche da manhã',
-    'Lanche da tarde',
-    'Levar ao médico',
-    'Levar fazer exames',
-    'Medir batimentos cardíaco',
-    'Medir glicemia',
-    'Medir pressão',
-    'Medir taxa oxigenação',
-    'Medir temperatura',
-    'Mudar decúbito',
-    'Trocar curativos',
-    'Trocar fraldas',
+        'Acordar',
+        'Almoço',
+        'Assistir TV',
+        'Banho de sol',
+        'Banho de sol',
+        'Café da manhã',
+        'Caminhada',
+        'Ceia da noite',
+        'Colocar para dormir',
+        'Dar banho',
+        'Dar remédios',
+        'Fazer exercício',
+        'Fisioterapia',
+        'Jantar',
+        'Lanche da manhã',
+        'Lanche da tarde',
+        'Levar ao médico',
+        'Levar fazer exames',
+        'Medir batimentos cardíaco',
+        'Medir glicemia',
+        'Medir pressão',
+        'Medir taxa oxigenação',
+        'Medir temperatura',
+        'Mudar decúbito',
+        'Trocar curativos',
+        'Trocar fraldas',
 ];
+
+
+$allergies = [];
+foreach ($result['allergies'] as $k => $row) {
+    $allergyIndex = $k + 1;
+    $allergies[] = [
+            $allergyIndex,
+            $row['description'],
+            '<button onclick="edit_allergy(' . $row['id'] . ', \'#' . $allergyIndex . '\')" class="btn btn-primary btn-sm" title="Editar alergia"><i class="fa fa-pencil"></i></button>
+         <button onclick="delete_allergy(' . $row['id'] . ', \'#' . $allergyIndex . '\')" class="btn btn-danger btn-sm" title="Excluir alergia"><i class="fa fa-trash"></i></button>'
+    ];
+}
+
+
+$woundTreatments = [];
+foreach ($result['wound_treatments'] as $row) {
+    $woundTreatments[] = [
+            $row['treatment_date'],
+            $row['activity_performed'],
+            '<button onclick="edit_wound_treatment(' . $row['id'] . ', \'' . $row['treatment_date'] . '\')" class="btn btn-primary btn-sm" title="Editar tratamento"><i class="fa fa-pencil"></i></button>
+         <button onclick="delete_wound_treatment(' . $row['id'] . ', \'' . $row['treatment_date'] . '\')" class="btn btn-danger btn-sm" title="Excluir tratamento"><i class="fa fa-trash"></i></button>'
+    ];
+}
 
 ?>
 
@@ -265,11 +316,11 @@ $workPlanDefaultActivities = [
             <div class="col">
                 <?php if ($patientId): ?>
                     <h4 class="patient_name color-theme fw-bold">
-                        <span class="d-none d-md-inline">Cadastro de </span><?= $name ?>
+                        <span class="d-none d-md-inline">Prontuário de </span><?= $name ?>
                     </h4>
                 <?php else: ?>
                     <h4 class="patient_name color-theme fw-bold">
-                        Cadastro<span class="d-none d-md-inline"> de acompanhado</span>
+                        Prontuário<span class="d-none d-md-inline"> de paciente</span>
                     </h4>
                 <?php endif; ?>
             </div>
@@ -277,9 +328,16 @@ $workPlanDefaultActivities = [
                 <button type="button" class="btn btn-sm btn-primary rounded-circle btnAudio" style="width: 31px;"
                         onclick="executarAudio();">
                     <i class="fa fa-volume-up text-white"></i></button>
-                <a href="<?= APP_CUIDADOR_URL ?>index.php" class="btn btn-sm btn-primary">
-                    <i class="fa fa-arrow-left"></i> Acompanhados
-                </a>
+                <?php if (is_null($intervention)): ?>
+                    <a href="<?= APP_CUIDADOR_URL . 'index.php' ?>" class="btn btn-sm btn-primary">
+                        <i class="fa fa-arrow-left"></i> Pacientes
+                    </a>
+                <?php else: ?>
+                    <a href="<?= APP_CUIDADOR_URL . 'intervencoes.php/?id=' . $patientId ?>"
+                       class="btn btn-sm btn-primary">
+                        <i class="fa fa-arrow-left"></i> Intervençoes
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
         <br>
@@ -319,17 +377,80 @@ $workPlanDefaultActivities = [
                                 <div class="row justify-content-between">
                                     <div class="col">
                                         <h4 class="color-theme font-weight-bold"><?= $menuLabels['1'] ?></h4>
-                                        <hr>
+                                    </div>
+                                    <div class="col-auto form-group text-center">
+                                        <button class="btn btn-success btn_save_patient" type="button"
+                                                onclick="save_patient();">
+                                            Salvar
+                                        </button>
                                     </div>
                                 </div>
+                                <hr>
                                 <form action="#" id="form_patient" class="form-horizontal" autocomplete="off">
                                     <?php $csrf->echoInputField(); ?>
                                     <input type="hidden" name="id" value="<?= $patientId ?>">
+                                    <input type="hidden" name="user_id" value="<?= $userId ?>">
+                                    <input type="hidden" name="intervention_id_old" value="<?= $interventionNumber ?>">
+                                    <input type="hidden" name="professional_id_old" value="<?= $professionalId ?>">
+                                    <div class="row">
+                                        <div class="col-12 col-md mb-3">
+                                            <label for="form1_intervention_number">Intervenção</label>
+                                            <input type="text" id="form1_intervention_number"
+                                                   class="form-control" name="intervention_number"
+                                                   value="<?= $interventionNumber ?>">
+                                            <span class="help-block text-danger"></span>
+                                        </div>
+                                        <div class="col-12 col-md mb-3">
+                                            <label for="form1_professional_id">Profissional</label>
+                                            <select name="professional_id" id="form1_professional_id"
+                                                    class="form-select">
+                                                <?php if ($isAdmin): ?>
+                                                    <option value=""<?= strlen($professionalId) > 0 ? '' : ' selected' ?>>
+                                                        Selecione
+                                                    </option>
+                                                <?php endif; ?>
+                                                <?php foreach ($professionals as $profId => $profName): ?>
+                                                    <option value="<?= $profId ?>"<?= $professionalId == $profId ? ' selected' : '' ?>><?= $profName ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <span class="help-block text-danger"></span>
+                                        </div>
+                                    </div>
                                     <div class="row">
                                         <div class="col-12 col-md mb-3">
                                             <label for="form_patient_name">Nome</label>
                                             <input type="text" id="form_patient_name" class="form-control"
                                                    name="name" value="<?= $name ?>">
+                                            <span class="help-block text-danger"></span>
+                                        </div>
+                                        <div class="col-12 col-md-auto mb-3">
+                                            <label for="form_patient_status">Status</label>
+                                            <select name="status" id="form_patient_status" class="form-select">
+                                                <option value="Primeira avaliação"<?= $status != 'Primeira avaliação' ? '' : ' selected' ?>>
+                                                    1ª avaliação
+                                                </option>
+                                                <option value="Em tratamento"<?= $status == 'Em tratamento' ? ' selected' : '' ?>>
+                                                    Em tratamento
+                                                </option>
+                                                <option value="Alta"<?= $status == 'Alta' ? ' selected' : '' ?>>
+                                                    Alta
+                                                </option>
+                                            </select>
+                                            <span class="help-block text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 col-md mb-3">
+                                            <label for="form_patient_cpf">CPF</label>
+                                            <input type="text" id="form_patient_cpf" class="form-control" name="cpf"
+                                                   value="<?= $cpf ?>">
+                                            <span class="help-block text-danger"></span>
+                                        </div>
+                                        <div class="col-12 col-md mb-3">
+                                            <label for="form_patient_birth_date">Data de nascimento</label>
+                                            <input type="text" id="form_patient_birth_date"
+                                                   class="form-control text-center date" name="birth_date"
+                                                   value="<?= $birthDate ?>">
                                             <span class="help-block text-danger"></span>
                                         </div>
                                         <div class="col col-md-2 mb-3">
@@ -364,14 +485,20 @@ $workPlanDefaultActivities = [
                                                    value="<?= $number ?>">
                                             <span class="help-block text-danger"></span>
                                         </div>
-                                        <div class="col-12 col-md mb-3">
-                                            <label for="phone">Telefone/WhatsApp</label>
-                                            <input type="text" id="phone" class="form-control phone" name="phone"
-                                                   value="<?= $phone ?>">
-                                            <span class="help-block text-danger"></span>
-                                        </div>
                                     </div>
                                     <div class="row">
+                                        <div class="col-12 col-md-4 mb-3">
+                                            <label for="complement">Complemento</label>
+                                            <input type="text" id="complement" name="complement" class="form-control"
+                                                   value="<?= $complement ?>">
+                                            <span class="help-block text-danger"></span>
+                                        </div>
+                                        <div class="col-12 col-md mb-3">
+                                            <label for="neighborhood">Bairro</label>
+                                            <input type="text" id="neighborhood" name="neighborhood"
+                                                   class="form-control" value="<?= $neighborhood ?>">
+                                            <span class="help-block text-danger"></span>
+                                        </div>
                                         <div class="col-12 col-md-auto mb-3">
                                             <label for="form_patient_state_id">Estado</label>
                                             <select id="form_patient_state_id" name="state_id"
@@ -385,7 +512,9 @@ $workPlanDefaultActivities = [
                                             </select>
                                             <span class="help-block text-danger"></span>
                                         </div>
-                                        <div class="col-12 col-md mb-3">
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 col-md-6 mb-3">
                                             <label for="form_patient_city_id">Cidade</label>
                                             <select id="form_patient_city_id" name="city_id" class="form-select">
                                                 <option value=""<?= empty($_SESSION['user']['city_id']) ? ' selected' : '' ?>>
@@ -397,15 +526,13 @@ $workPlanDefaultActivities = [
                                             </select>
                                             <span class="help-block text-danger"></span>
                                         </div>
-                                    </div>
-                                    <div class="row">
                                         <div class="col mb-3">
-                                            <label for="neighborhood">Bairro</label>
-                                            <input type="text" id="neighborhood" name="neighborhood"
-                                                   class="form-control" value="<?= $neighborhood ?>">
+                                            <label for="phone">Telefone/WhatsApp</label>
+                                            <input type="text" id="phone" class="form-control phone" name="phone"
+                                                   value="<?= $phone ?>">
                                             <span class="help-block text-danger"></span>
                                         </div>
-                                        <div class="col-12 col-md-4 mb-3">
+                                        <div class="col-12 col-md mb-3">
                                             <label for="zip_code">CEP (somente números)</label>
                                             <input type="text" id="zip_code" name="zip_code"
                                                    class="form-control zip_code" value="<?= $zipCode ?>">
@@ -415,7 +542,7 @@ $workPlanDefaultActivities = [
                                     <div class="row">
                                         <div class="col-auto form-group text-center">
                                             <br>
-                                            <button id="btn_save_patient" class="btn btn-success" type="button"
+                                            <button class="btn btn-success btn_save_patient" type="button"
                                                     onclick="save_patient();">
                                                 Salvar
                                             </button>
@@ -646,8 +773,8 @@ $workPlanDefaultActivities = [
                                         <div class="row mb-3 justify-content-between align-items-start">
                                             <div class="col">
                                                 <h6>Clique no botão <span class="text-nowrap">"+ Estado físico"</span>
-                                                    para cadastrar aspectos relacionados ao estado físico do(a)
-                                                    acompanhado(a)</h6>
+                                                    para cadastrar aspectos relacionados ao estado físico do paciente
+                                                </h6>
                                             </div>
                                             <div class="col-auto">
                                                 <button type="button"
@@ -691,9 +818,9 @@ $workPlanDefaultActivities = [
                                                     <div class="row mb-3">
                                                         <div class="col-12">
                                                             <label for="form3_description">Aspectos físicos (descreva
-                                                                abaixo aspectos físicos do(a) acompanhado(a)).
-                                                                Dificuldade quanto à locomoção, fala, visão, audição,
-                                                                saúde bucal, problemas de pele, sobrepeso...</label>
+                                                                abaixo aspectos físicos do paciente). Dificuldade quanto
+                                                                à locomoção, fala, visão, audição, saúde bucal,
+                                                                problemas de pele, sobrepeso...</label>
                                                             <textarea name="description" id="form3_description"
                                                                       class="form-control" rows="5"></textarea>
                                                             <span class="help-block text-danger"></span>
@@ -728,8 +855,8 @@ $workPlanDefaultActivities = [
                                         <div class="row mb-3 justify-content-between align-items-start">
                                             <div class="col">
                                                 <h6>Clique no botão <span class="text-nowrap">"+ Estado mental"</span>
-                                                    para cadastrar aspectos relacionados ao estado mental do(a)
-                                                    acompanhado(a)</h6>
+                                                    para cadastrar aspectos relacionados ao estado mental do paciente
+                                                </h6>
                                             </div>
                                             <div class="col-auto">
                                                 <button type="button"
@@ -773,8 +900,8 @@ $workPlanDefaultActivities = [
                                                     <div class="row mb-3">
                                                         <div class="col-12">
                                                             <label for="form4_description">Estado mental (descreva
-                                                                abaixo aspectos relacionados ao estado mental do(a)
-                                                                acompanhado(a)).
+                                                                abaixo aspectos relacionados ao estado mental do
+                                                                paciente).
                                                                 Acompanhado: depressivo, agitado, falta de memória,
                                                                 baixa cognição, hiper agitado...</label>
                                                             <textarea name="description" id="form4_description"
@@ -811,8 +938,8 @@ $workPlanDefaultActivities = [
                                         <div class="row mb-3 justify-content-between align-items-start">
                                             <div class="col">
                                                 <h6>Clique no botão <span class="text-nowrap">"+ Medicamento"</span>
-                                                    para cadastrar medicamentos os quais o(a) acompanhado(a) deve
-                                                    receber durante suas atividades</h6>
+                                                    para cadastrar medicamentos os quais o paciente deve receber durante
+                                                    suas atividades</h6>
                                             </div>
                                             <div class="col-auto">
                                                 <button type="button"
@@ -977,7 +1104,7 @@ $workPlanDefaultActivities = [
                                             <div class="col">
                                                 <h6>Clique no botão <span class="text-nowrap">"+ Alimentação"</span>
                                                     para cadastrar os alimentos permitidos e não permitidos em cada
-                                                    refeição do(a) acompanhado(a)</h6>
+                                                    refeição do paciente</h6>
                                             </div>
                                             <div class="col-auto">
                                                 <button type="button"
@@ -1091,9 +1218,7 @@ $workPlanDefaultActivities = [
                                     <div class="col-12 col-md">
                                         <div class="row mb-3 justify-content-between align-items-start">
                                             <div class="col">
-                                                <h6>Clique no botão <span class="text-nowrap">"+ Dieta"</span>
-                                                    para cadastrar os alimentos da dieta médica do(a) acompanhado(a)
-                                                </h6>
+                                                <h6>Clique no botão para cadastrar as restrições alimentares</h6>
                                             </div>
                                             <div class="col-auto">
                                                 <button type="button"
@@ -1247,8 +1372,8 @@ $workPlanDefaultActivities = [
                                         <div class="row mb-3 justify-content-between align-items-start">
                                             <div class="col">
                                                 <h6>Clique no botão <span class="text-nowrap">"+ Cuidado"</span>
-                                                    para cadastrar os cuidados especiais que o(a) acompanhado(a) requer
-                                                    em seu dia a dia
+                                                    para cadastrar os cuidados especiais que o paciente requer em seu
+                                                    dia a dia
                                                 </h6>
                                             </div>
                                             <div class="col-auto">
@@ -1340,11 +1465,11 @@ $workPlanDefaultActivities = [
                                 </div>
                             </div>
 
-                            <div class="tab-pane<?= $tab === '10' ? ' active show' : '' ?>" id="tab_10" role="tabpanel"
+                            <!--<div class="tab-pane<?php /*= $tab === '10' ? ' active show' : '' */ ?>" id="tab_10" role="tabpanel"
                                  aria-labelledby="id_tab_10" tabindex="0">
                                 <div class="row justify-content-between">
                                     <div class="col">
-                                        <h4 class="color-theme w-100 font-weight-bold"><?= $menuLabels['10'] ?></h4>
+                                        <h4 class="color-theme w-100 font-weight-bold"><?php /*= $menuLabels['10'] */ ?></h4>
                                     </div>
                                     <div class="col-auto">
                                         <button type="button" class="btn btn-sm btn-primary rounded-circle btnAudio"
@@ -1358,14 +1483,14 @@ $workPlanDefaultActivities = [
                                         <div class="row mb-3 justify-content-between align-items-start">
                                             <div class="col">
                                                 <h6>Clique no botão <span class="text-nowrap">"+ Atividade"</span>
-                                                    para cadastrar as atividades que o(a) acompanhado(a) requer em seu
+                                                    para cadastrar as atividades que o paciente requer em seu
                                                     dia a dia
                                                 </h6>
                                             </div>
                                             <div class="col-auto">
                                                 <button type="button"
-                                                        <?php if ($patientId): ?>onclick="add_work_plan();"
-                                                        <?php else: ?>disabled<?php endif; ?>
+                                                        <?php /*if ($patientId): */ ?>onclick="add_work_plan();"
+                                                        <?php /*else: */ ?>disabled<?php /*endif; */ ?>
                                                         class="btn btn-outline-primary d-flex align-items-center">
                                                     <i class="fa fa-plus"></i>
                                                     <span class="d-none d-sm-block">&nbsp;Atividade</span>
@@ -1379,12 +1504,12 @@ $workPlanDefaultActivities = [
                                                         <label class="form-check-label"
                                                                for="search_day">Dia&emsp;</label>
                                                         <select id="search_day" class="form-select">
-                                                            <option value=""<?= $weekdaySearch === '' ? ' selected' : '' ?>>
+                                                            <option value=""<?php /*= $weekdaySearch === '' ? ' selected' : '' */ ?>>
                                                                 Todos
                                                             </option>
-                                                            <?php foreach (array_keys($abbrWeekdays) as $week): ?>
-                                                                <option value="<?= $week ?>"<?= $weekdaySearch === $week ? ' selected' : '' ?>><?= $week ?></option>
-                                                            <?php endforeach; ?>
+                                                            <?php /*foreach (array_keys($abbrWeekdays) as $week): */ ?>
+                                                                <option value="<?php /*= $week */ ?>"<?php /*= $weekdaySearch === $week ? ' selected' : '' */ ?>><?php /*= $week */ ?></option>
+                                                            <?php /*endforeach; */ ?>
                                                         </select>
                                                     </div>
                                                     <div class="form-check form-check-inline">
@@ -1446,9 +1571,9 @@ $workPlanDefaultActivities = [
                                             <div class="modal-body">
                                                 <form id="form_work_plan" class="form"
                                                       action="#" method="post" autocomplete="off">
-                                                    <?php $csrf->echoInputField(); ?>
+                                                    <?php /*$csrf->echoInputField(); */ ?>
                                                     <input type="hidden" name="id" value="">
-                                                    <input type="hidden" name="patient_id" value="<?= $patientId ?>">
+                                                    <input type="hidden" name="patient_id" value="<?php /*= $patientId */ ?>">
                                                     <div class="row mb-3">
                                                         <div class="col-12">
                                                             <label for="form9_weekday">Dia</label>
@@ -1471,9 +1596,9 @@ $workPlanDefaultActivities = [
                                                             <label for="form9_time">Horário</label>
                                                             <select name="time" id="form9_time" class="form-select">
                                                                 <option value="">selecione...</option>
-                                                                <?php for ($i = 0; $i < 24; $i++): $h = str_pad($i, 2, '0', STR_PAD_LEFT); ?>
-                                                                    <option value="<?= $h ?>:00"><?= $h ?>:00</option>
-                                                                <?php endfor; ?>
+                                                                <?php /*for ($i = 0; $i < 24; $i++): $h = str_pad($i, 2, '0', STR_PAD_LEFT); */ ?>
+                                                                    <option value="<?php /*= $h */ ?>:00"><?php /*= $h */ ?>:00</option>
+                                                                <?php /*endfor; */ ?>
                                                             </select>
                                                             <span class="help-block text-danger"></span>
                                                         </div>
@@ -1484,9 +1609,9 @@ $workPlanDefaultActivities = [
                                                             <select name="default_activity" id="form9_default_activity"
                                                                     class="form-select">
                                                                 <option value="">selecione...</option>
-                                                                <?php foreach ($workPlanDefaultActivities as $defaultActivity): ?>
-                                                                    <option value="<?= $defaultActivity ?>"><?= $defaultActivity ?></option>
-                                                                <?php endforeach; ?>
+                                                                <?php /*foreach ($workPlanDefaultActivities as $defaultActivity): */ ?>
+                                                                    <option value="<?php /*= $defaultActivity */ ?>"><?php /*= $defaultActivity */ ?></option>
+                                                                <?php /*endforeach; */ ?>
                                                             </select>
                                                             <span class="help-block text-danger"></span>
                                                         </div>
@@ -1522,6 +1647,275 @@ $workPlanDefaultActivities = [
                                         </div>
                                     </div>
                                 </div>
+                            </div>-->
+
+                            <div class="tab-pane<?= $tab === '10' ? ' active show' : '' ?>" id="tab_10" role="tabpanel"
+                                 aria-labelledby="id_tab_10" tabindex="0">
+                                <div class="row justify-content-between">
+                                    <div class="col">
+                                        <h4 class="color-theme w-100 font-weight-bold"><?= $menuLabels['10'] ?></h4>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="button" class="btn btn-sm btn-primary rounded-circle btnAudio"
+                                                style="width: 31px;" onclick="executarAudioPlanoDeTrabalho();">
+                                            <i class="fa fa-volume-up text-white"></i></button>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-12 col-md">
+                                        <div class="row mb-3 justify-content-between align-items-start">
+                                            <div class="col">
+                                                <h6>Clique no botão <span class="text-nowrap">"+ Alergia"</span>
+                                                    para cadastrar nova alergia
+                                                </h6>
+                                            </div>
+                                            <div class="col-auto">
+                                                <button type="button"
+                                                        <?php if ($patientId): ?>onclick="add_allergy();"
+                                                        <?php else: ?>disabled<?php endif; ?>
+                                                        class="btn btn-outline-primary d-flex align-items-center">
+                                                    <i class="fa fa-plus"></i>
+                                                    <span class="d-none d-sm-block">&nbsp;Alergia</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table id="table_allergies" class="table table-striped table-sm"
+                                                   style="width: 100%;">
+                                                <thead>
+                                                <tr class="bg-theme">
+                                                    <th scope="col" class="text-end">#</th>
+                                                    <th scope="col">Alergia do paciente</th>
+                                                    <th scope="col">Ações</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="modal_allergy" class="modal fade" tabindex="-1" role="dialog">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h4 class="w-100">Adicionar alergia</h4>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-primary rounded-circle btnAudio"
+                                                        style="width: 31px;"
+                                                        onclick="executarAudioAtividade();">
+                                                    <i class="fa fa-volume-up text-white"></i></button>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="form_allergy" class="form"
+                                                      action="#" method="post" autocomplete="off">
+                                                    <?php $csrf->echoInputField(); ?>
+                                                    <input type="hidden" name="id" value="">
+                                                    <input type="hidden" name="patient_id" value="<?= $patientId ?>">
+                                                    <div class="row mb-3">
+                                                        <div class="col-12">
+                                                            <label for="form10_description">Detalhes da alergia</label>
+                                                            <textarea id="form10_description" name="description"
+                                                                      class="form-control" rows="5"></textarea>
+                                                            <span class="help-block text-danger"></span>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-success" id="btn_save_allergy"
+                                                        onclick="save_allergy();">
+                                                    Salvar
+                                                </button>
+                                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                                                    Cancelar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane<?= $tab === '11' ? ' active show' : '' ?>" id="tab_11" role="tabpanel"
+                                 aria-labelledby="id_tab_11" tabindex="0">
+                                <div class="row justify-content-between">
+                                    <div class="col">
+                                        <h4 class="color-theme w-100 font-weight-bold"><?= $menuLabels['11'] ?></h4>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="button" class="btn btn-sm btn-primary rounded-circle btnAudio"
+                                                style="width: 31px;" onclick="executarAudioPlanoDeTrabalho();">
+                                            <i class="fa fa-volume-up text-white"></i></button>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-12 col-md">
+                                        <div class="row mb-3 justify-content-between align-items-start">
+                                            <div class="col">
+                                                <h6>Clique no botão <span class="text-nowrap">"+ Atividade"</span>
+                                                    para cadastrar o ocorrido no atendimento
+                                                </h6>
+                                            </div>
+                                            <div class="col-auto">
+                                                <button type="button"
+                                                        <?php if (true or $patientId): ?>onclick="add_wound_treatment();"
+                                                        <?php else: ?>disabled<?php endif; ?>
+                                                        class="btn btn-outline-primary d-flex align-items-center">
+                                                    <i class="fa fa-plus"></i>
+                                                    <span class="d-none d-sm-block">&nbsp;Atividade</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <div class="row justify-content-end">
+                                                <div class="col-auto">
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input toggle-vis" type="checkbox"
+                                                               id="toggle_vis_actions" value="4" checked>
+                                                        <label class="form-check-label" for="toggle_vis_actions">
+                                                            <span class="badge rounded text-bg-primary"><i
+                                                                        class="fa fa-pencil"></i></span>
+                                                            <span class="badge rounded text-bg-danger"><i
+                                                                        class="fa fa-trash"></i></span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <table id="table_wound_treatments" class="table table-striped table-sm"
+                                                   style="width: 100%;">
+                                                <thead>
+                                                <tr class="bg-theme">
+                                                    <th scope="col">Data</th>
+                                                    <th scope="col">Atividade realizada</th>
+                                                    <th scope="col">Ações</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="modal_wound_treatment" class="modal fade" tabindex="-1"
+                                     role="dialog">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h4 class="w-100">Adicionar tratamento de feridas</h4>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-primary rounded-circle btnAudio"
+                                                        style="width: 31px;"
+                                                        onclick="executarAudioAtividade();">
+                                                    <i class="fa fa-volume-up text-white"></i></button>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="form_wound_treatment" class="form" action="#" method="post"
+                                                      enctype="multipart/form-data" autocomplete="off">
+                                                    <?php $csrf->echoInputField(); ?>
+                                                    <input type="hidden" name="id" value="">
+                                                    <input type="hidden" name="patient_id" value="<?= $patientId ?>">
+
+                                                    <ul class="nav nav-tabs nav-justified mb-3" id="form11_tab"
+                                                        role="tablist">
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link active" id="initial-photo-tab"
+                                                                    data-bs-toggle="tab"
+                                                                    data-bs-target="#initial-photo-tab-pane"
+                                                                    type="button" role="tab"
+                                                                    aria-controls="initial-photo-tab-pane"
+                                                                    aria-selected="true">Foto início
+                                                            </button>
+                                                        </li>
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link" id="final-photo-tab"
+                                                                    data-bs-toggle="tab"
+                                                                    data-bs-target="#final-photo-tab-pane" type="button"
+                                                                    role="tab" aria-controls="final-photo-tab-pane"
+                                                                    aria-selected="false">Foto final
+                                                            </button>
+                                                        </li>
+                                                        <li class="nav-item" role="presentation">
+                                                            <button class="nav-link" id="activity-tab"
+                                                                    data-bs-toggle="tab"
+                                                                    data-bs-target="#activity-tab-pane" type="button"
+                                                                    role="tab" aria-controls="activity-tab-pane"
+                                                                    aria-selected="false">Atividades
+                                                            </button>
+                                                        </li>
+                                                    </ul>
+                                                    <div class="tab-content" id="myTabContent">
+                                                        <div class="tab-pane fade show active"
+                                                             id="initial-photo-tab-pane" role="tabpanel"
+                                                             aria-labelledby="initial-photo-tab" tabindex="0">
+                                                            <div class="row mb-3">
+                                                                <div class="col-12">
+                                                                    <input type="file" id="form11_initial_photo"
+                                                                           name="initial_photo" accept="image/*"
+                                                                           capture="user">
+                                                                    <span class="help-block text-danger"></span>
+                                                                    <img id="form11_preview_initial_photo" src="#"
+                                                                         alt="pré-visualização" class="py-2"
+                                                                         style="display:none; max-width: 300px;">
+                                                                    <button type="button" class="btn btn-danger"
+                                                                            onclick="clear_wound_treatment_initial_photo()">
+                                                                        Apagar foto
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="final-photo-tab-pane"
+                                                             role="tabpanel" aria-labelledby="final-photo-tab"
+                                                             tabindex="0">
+                                                            <div class="row mb-3">
+                                                                <div class="col-12">
+                                                                    <input type="file" id="form11_final_photo"
+                                                                           name="final_photo" accept="image/*"
+                                                                           capture="user">
+                                                                    <span class="help-block text-danger"></span>
+                                                                    <img id="form11_preview_final_photo" src="#"
+                                                                         alt="pré-visualização" class="py-2"
+                                                                         style="display:none; max-width: 300px;">
+                                                                    <button type="button" class="btn btn-danger"
+                                                                            onclick="clear_wound_treatment_final_photo()">
+                                                                        Apagar foto
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="tab-pane fade" id="activity-tab-pane"
+                                                             role="tabpanel" aria-labelledby="activity-tab"
+                                                             tabindex="0">
+                                                            <div class="row">
+                                                                <div class="col-12">
+                                                                    <label for="form11_activity_performed">Descrição das
+                                                                        atividades realizadas</label>
+                                                                    <textarea id="form11_activity_performed"
+                                                                              name="activity_performed"
+                                                                              class="form-control" rows="5"></textarea>
+                                                                    <span class="help-block text-danger"></span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-success"
+                                                        id="btn_save_wound_treatment"
+                                                        onclick="save_wound_treatment();">
+                                                    Salvar
+                                                </button>
+                                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                                                    Cancelar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                         </div>
@@ -1536,6 +1930,7 @@ $workPlanDefaultActivities = [
 
 <script>
 
+    $('#form11_start_time, #form11_end_time').inputmask({'mask': '99:99', 'greedy': false});
 
     $(document).ready(function () {
 
@@ -1632,11 +2027,11 @@ $workPlanDefaultActivities = [
             type: 'POST',
             data: $('#form_patient').serialize(),
             beforeSend: function () {
-                $('#btn_save_patient').prop('disabled', true);
+                $('.btn_save_patient').prop('disabled', true);
             },
             success: function (json) {
                 if (json.status) {
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + json.id + '&tab=2';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + json.id + '&tab=2';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_patient [name="' + key + '"]';
@@ -1650,7 +2045,7 @@ $workPlanDefaultActivities = [
                 }
             },
             complete: function () {
-                $('#btn_save_patient').prop('disabled', false);
+                $('.btn_save_patient').prop('disabled', false);
             }
         });
     }
@@ -1721,7 +2116,7 @@ $workPlanDefaultActivities = [
                 if (json.status) {
                     alert(json.message);
                     $('#modal_useful_phones').modal('hide');
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=2';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=2';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_useful_phones [name="' + key + '"]';
@@ -1748,7 +2143,7 @@ $workPlanDefaultActivities = [
                 data: {id: id},
                 success: json => {
                     if (json.status) {
-                        location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=2';
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=2';
                     }
                 },
                 error: () => {
@@ -1820,7 +2215,7 @@ $workPlanDefaultActivities = [
                 if (json.status) {
                     alert(json.message);
                     $('#modal_health_problem').modal('hide');
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=3';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=3';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_health_problem [name="' + key + '"]';
@@ -1847,7 +2242,7 @@ $workPlanDefaultActivities = [
                 data: {id: id},
                 success: json => {
                     if (json.status) {
-                        location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=3';
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=3';
                     }
                 },
                 error: () => {
@@ -1919,7 +2314,7 @@ $workPlanDefaultActivities = [
                 if (json.status) {
                     alert(json.message);
                     $('#modal_physical_state').modal('hide');
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=4';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=4';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_physical_state [name="' + key + '"]';
@@ -1946,7 +2341,7 @@ $workPlanDefaultActivities = [
                 data: {id: id},
                 success: json => {
                     if (json.status) {
-                        location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=4';
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=4';
                     }
                 },
                 error: () => {
@@ -2018,7 +2413,7 @@ $workPlanDefaultActivities = [
                 if (json.status) {
                     alert(json.message);
                     $('#modal_mental_state').modal('hide');
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=5';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=5';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_mental_state [name="' + key + '"]';
@@ -2045,7 +2440,7 @@ $workPlanDefaultActivities = [
                 data: {id: id},
                 success: json => {
                     if (json.status) {
-                        location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=5';
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=5';
                     }
                 },
                 error: () => {
@@ -2140,7 +2535,7 @@ $workPlanDefaultActivities = [
                 if (json.status) {
                     alert(json.message);
                     $('#modal_medicine').modal('hide');
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=6';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=6';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_medicine [name="' + key + '"]';
@@ -2167,7 +2562,7 @@ $workPlanDefaultActivities = [
                 data: {id: id},
                 success: json => {
                     if (json.status) {
-                        location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=6';
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=6';
                     }
                 },
                 error: () => {
@@ -2243,7 +2638,7 @@ $workPlanDefaultActivities = [
                 if (json.status) {
                     alert(json.message);
                     $('#modal_food').modal('hide');
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=7';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=7';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_food [name="' + key + '"]';
@@ -2270,7 +2665,7 @@ $workPlanDefaultActivities = [
                 data: {id: id},
                 success: json => {
                     if (json.status) {
-                        location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=7';
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=7';
                     }
                 },
                 error: () => {
@@ -2359,7 +2754,7 @@ $workPlanDefaultActivities = [
                 if (json.status) {
                     alert(json.message);
                     $('#modal_medical_diet').modal('hide');
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=8';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=8';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_medical_diet [name="' + key + '"]';
@@ -2386,7 +2781,7 @@ $workPlanDefaultActivities = [
                 data: {id: id},
                 success: json => {
                     if (json.status) {
-                        location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=8';
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=8';
                     }
                 },
                 error: () => {
@@ -2462,7 +2857,7 @@ $workPlanDefaultActivities = [
                 if (json.status) {
                     alert(json.message);
                     $('#modal_special_care').modal('hide');
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=9';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=9';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_special_care [name="' + key + '"]';
@@ -2489,7 +2884,7 @@ $workPlanDefaultActivities = [
                 data: {id: id},
                 success: json => {
                     if (json.status) {
-                        location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=9';
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=9';
                     }
                 },
                 error: () => {
@@ -2579,7 +2974,7 @@ $workPlanDefaultActivities = [
                 if (json.status) {
                     alert(json.message);
                     $('#modal_work_plan').modal('hide');
-                    location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=10';
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=10';
                 } else {
                     $.each(json, function (key, value) {
                         let elem = '#form_work_plan [name="' + key + '"]';
@@ -2606,11 +3001,282 @@ $workPlanDefaultActivities = [
                 data: {id: id},
                 success: json => {
                     if (json.status) {
-                        location.href = '<?= APP_CUIDADOR_URL ?>cadastro-de-acompanhado.php?id=' + <?= $patientId ?> + '&tab=10';
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=10';
                     }
                 },
                 error: () => {
                     alert('Não foi possível excluir o plano de trabalho "' + label + '"');
+                }
+            });
+        }
+    }
+
+    const table_allergies = $('#table_allergies').DataTable({
+        info: false,
+        lengthChange: false,
+        iDisplayLength: 50,
+        lengthMenu: [[5, 10, 25, 50, 100, -1], [5, 10, 25, 50, 100, 'Todos']],
+        searching: false,
+        paging: false,
+        data: <?= json_encode($allergies) ?>,
+        columnDefs: [
+            {
+                name: 'id',
+                cellType: 'th',
+                createdCell: (th) => {
+                    $(th).prop('scope', 'row');
+                },
+                type: 'num',
+                width: '5%',
+                className: 'text-end pe-4',
+                targets: 0
+            },
+            {
+                width: '100%',
+                targets: 1
+            },
+            {
+                width: 'auto',
+                className: 'text-center text-nowrap',
+                orderable: false,
+                targets: -1
+            }
+        ]
+    });
+
+    function add_allergy() {
+        $('#form_allergy')[0].reset();
+        clearErrors('#form_allergy');
+        $('#modal_allergy .modal-header h4').text('Adicionar alergia');
+        $('#modal_allergy').modal('show');
+    }
+
+    function edit_allergy(id, label) {
+        $.ajax({
+            url: '<?= APP_CUIDADOR_URL . 'Patient.php/editAllergy' ?>',
+            type: 'GET',
+            data: {id: id},
+            beforeSend: () => {
+                $('#form_allergy')[0].reset();
+                clearErrors('#form_allergy');
+            },
+            success: function (json) {
+                fillForm('#form_allergy', json);
+                $('#modal_allergy .modal-header h4').text('Editar alergia');
+                $('#modal_allergy').modal('show');
+            },
+            error: () => {
+                alert('Alergia "' + label + '"não encontrada.');
+            }
+        });
+    }
+
+    function save_allergy() {
+        $.ajax({
+            url: '<?= APP_CUIDADOR_URL . 'Patient.php/saveAllergy' ?>',
+            type: 'POST',
+            datatype: 'json',
+            data: $('#form_allergy').serialize(),
+            beforeSend: function () {
+                $('#btn_save_allergy').prop('disabled', true);
+            },
+            success: function (json) {
+                if (json.status) {
+                    alert(json.message);
+                    $('#modal_allergy').modal('hide');
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=10';
+                } else {
+                    $.each(json, function (key, value) {
+                        let elem = '#form_allergy [name="' + key + '"]';
+                        if (key === 'user_id') {
+                            alert(value);
+                        } else {
+                            $(elem).parent('.form-group').addClass('has-error');
+                            $(elem + ' ~ span.help-block').text(value);
+                        }
+                    });
+                }
+            },
+            complete: function () {
+                $('#btn_save_allergy').prop('disabled', false);
+            }
+        });
+    }
+
+    function delete_allergy(id, label) {
+        if (confirm('Deseja realmente excluir a alergia "' + label + '"?')) {
+            $.ajax({
+                url: '<?= APP_CUIDADOR_URL . 'Patient.php/deleteAllergy' ?>',
+                type: 'POST',
+                data: {id: id},
+                success: json => {
+                    if (json.status) {
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=10';
+                    }
+                },
+                error: () => {
+                    alert('Não foi possível excluir a alergia "' + label + '"');
+                }
+            });
+        }
+    }
+
+    const table_wound_treatments = $('#table_wound_treatments').DataTable({
+        info: false,
+        lengthChange: false,
+        iDisplayLength: 50,
+        lengthMenu: [[5, 10, 25, 50, 100, -1], [5, 10, 25, 50, 100, 'Todos']],
+        searching: false,
+        paging: false,
+        data: <?= json_encode($woundTreatments) ?>,
+        columnDefs: [
+            {
+                className: 'text-center',
+                targets: 0
+            },
+            {
+                width: '100%',
+                targets: [1]
+            },
+            {
+                width: 'auto',
+                className: 'text-center text-nowrap',
+                orderable: false,
+                targets: -1
+            }
+        ]
+    });
+
+    const initialFileInput = document.getElementById('form11_initial_photo');
+    const initialImagePreview = document.getElementById('form11_preview_initial_photo');
+
+    initialFileInput.addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                initialImagePreview.src = e.target.result;
+                initialImagePreview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    const finalFileInput = document.getElementById('form11_final_photo');
+    const finalImagePreview = document.getElementById('form11_preview_final_photo');
+
+    finalFileInput.addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                finalImagePreview.src = e.target.result;
+                finalImagePreview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function add_wound_treatment() {
+        $('#form_wound_treatment')[0].reset();
+        clearErrors('#form_wound_treatment');
+        clear_wound_treatment_initial_photo();
+        clear_wound_treatment_final_photo();
+        $('#modal_wound_treatment .modal-header h4').text('Adicionar tratamento');
+        $('#modal_wound_treatment').modal('show');
+    }
+
+    function edit_wound_treatment(id, label) {
+        $.ajax({
+            url: '<?= APP_CUIDADOR_URL . 'Patient.php/editWoundTreatment' ?>',
+            type: 'GET',
+            data: {id: id},
+            beforeSend: () => {
+                $('#form_wound_treatment')[0].reset();
+                clearErrors('#form_wound_treatment');
+            },
+            success: function (json) {
+                fillForm('#form_wound_treatment', json);
+                if (json.initial_photo) {
+                    initialImagePreview.src = '<?= BASE_URL ?>assets/uploads/' + json.initial_photo;
+                } else {
+                    clear_wound_treatment_initial_photo();
+                }
+                if (json.final_photo) {
+                    finalImagePreview.src = '<?= BASE_URL ?>assets/uploads/' + json.final_photo;
+                } else {
+                    clear_wound_treatment_final_photo();
+                }
+                initialImagePreview.style.display = 'block';
+                finalImagePreview.style.display = 'block';
+                $('#modal_wound_treatment .modal-header h4').text('Editar tratamento');
+                $('#modal_wound_treatment').modal('show');
+            },
+            error: () => {
+                alert('Tratamento "' + label + '"não encontrado.');
+            }
+        });
+    }
+
+    function clear_wound_treatment_initial_photo() {
+        initialImagePreview.src = '<?= BASE_URL ?>assets/uploads/no-photo.jpg';
+        initialImagePreview.style.display = 'block';
+    }
+
+    function clear_wound_treatment_final_photo() {
+        finalImagePreview.src = '<?= BASE_URL ?>assets/uploads/no-photo.jpg';
+        finalImagePreview.style.display = 'block';
+    }
+
+    function save_wound_treatment() {
+        $.ajax({
+            url: '<?= APP_CUIDADOR_URL . 'Patient.php/saveWoundTreatment' ?>',
+            data: new FormData($('#form_wound_treatment')[0]),
+            enctype: 'multipart/form-data',
+            processData: false,
+            contentType: false,
+            cache: false,
+            dataType: 'json',
+            type: 'POST',
+            beforeSend: function () {
+                $('#btn_save_wound_treatment').prop('disabled', true);
+            },
+            success: function (json) {
+                if (json.status) {
+                    alert(json.message);
+                    $('#modal_wound_treatment').modal('hide');
+                    location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=11';
+                } else {
+                    $.each(json, function (key, value) {
+                        let elem = '#form_wound_treatment [name="' + key + '"]';
+                        if (key === 'user_id') {
+                            alert(value);
+                        } else {
+                            $(elem).parent('.form-group').addClass('has-error');
+                            $(elem + ' ~ span.help-block').text(value);
+                        }
+                    });
+                }
+            },
+            complete: function () {
+                $('#btn_save_wound_treatment').prop('disabled', false);
+            }
+        });
+    }
+
+    function delete_wound_treatment(id, label) {
+        if (confirm('Deseja realmente excluir o tratamento "' + label + '"?')) {
+            $.ajax({
+                url: '<?= APP_CUIDADOR_URL . 'Patient.php/deleteWoundTreatment' ?>',
+                type: 'POST',
+                data: {id: id},
+                success: json => {
+                    if (json.status) {
+                        location.href = '<?= APP_CUIDADOR_URL ?>prontuario.php?id=' + <?= $patientId ?> + '&tab=11';
+                    }
+                },
+                error: () => {
+                    alert('Não foi possível excluir o tratamento "' + label + '"');
                 }
             });
         }

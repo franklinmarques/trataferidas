@@ -158,7 +158,7 @@ if ($newsletter_status == 'Show'): ?>
                     <ul>
                         <li>E-mail: <?= $contact_email ?></li>
                         <li>Fale conosco: <a href="contact.php"><u>clique aqui</u></a></li>
-                        <li>Fale com o DPO: <a href="mailto:dpo@trataferidas.com.br"><u>dpo@trataferidas.com.br</u></a></li>
+                        <li>Fale com o DPO: <a href="mailto:privacidade@trataferidas.com.br"><u>privacidade@trataferidas.com.br</u></a></li>
                         <!-- <li>WhatsApp: <a href="https://api.whatsapp.com/send?phone=5521981001725&text=teste" target="_blank">https://api.whatsapp.com</a></li> -->
                     </ul>
                 </div>
@@ -194,8 +194,8 @@ if ($newsletter_status == 'Show'): ?>
                         <li>
                             <a data-bs-toggle="modal" data-bs-target="#modal_terms"><?= $page_name_term ?></a>
                         </li>
-                        <li><a href="<?= BASE_URL ?>como-funciona.php"><?= $page_name_about ?></a>
-                        </li>
+                        <!--<li><a href="<?php /*= BASE_URL */?>como-funciona.php"><?php /*= $page_name_about */?></a>
+                        </li>-->
                     </ul>
                 </div>
             </div>
