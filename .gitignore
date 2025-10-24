@@ -101,3 +101,7 @@ nb-configuration.xml
 /results/
 /phpunit*.xml
 #/.phpunit.*.cache
+
+# User files
+public/assets/uploads/*
+public/images/*
